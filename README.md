@@ -106,7 +106,7 @@ main.py          command-line entry point
 ## Quick start
 
 ```bash
-git clone git@github.com:skandarhadrich-cell/Modeling-and-optimization-of-electromagnetic-exposure-in-mobile-networks.git
+git clone https://github.com/skandarhadrich-cell/Modeling-and-optimization-of-electromagnetic-exposure-in-mobile-networks.git
 cd Modeling-and-optimization-of-electromagnetic-exposure-in-mobile-networks
 
 python -m venv .venv
