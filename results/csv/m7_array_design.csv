@@ -1,0 +1,35 @@
+category,parameter,value,unit,note
+geometry,frequency,3.7e+09,Hz,
+geometry,n_elements,3,-,
+geometry,spacing,0.0405124943,m,lambda/2
+geometry,board_width,0.13,m,
+geometry,board_height,0.07,m,
+geometry,substrate_height,0.000635,m,25 mil
+geometry,er,3.66,-,
+geometry,tan_delta_design,0.0037,-,design value; not visible in the ADS capture
+geometry,patch_width,0.0265406175,m,unchanged
+geometry,patch_length,0.02116,m,ADS final
+geometry,notch_width,0.00228,m,
+geometry,inset_depth,0.0074,m,not tuned
+geometry,feed_width,0.00168,m,50 ohm
+geometry,port_y,0,m,board edge
+geometry,x1,0.0244875057,m,port P1
+geometry,x2,0.065,m,port P2
+geometry,x3,0.105512494,m,port P3
+expected,g_element_measured,4.7,dBi,ADS 2017 single patch
+expected,g_element_assumed,5,dBi,A11
+expected,array_factor,4.77121,dB,10 log10(3)
+expected,g_array_from_measured,9.47121,dBi,"ideal combining, no active mismatch"
+expected,g_array_from_assumed,9.77121,dBi,"ideal combining, no active mismatch"
+expected,d_element,6.69,dBi,ADS 2017
+expected,d_array,11.4612,dBi,ideal combining
+expected,hpbw_af_only,36.126,deg,array factor only; exact for N = 3
+expected,hpbw_total_estimate,34.0,deg,cos(theta) element pattern; indicative
+expected,coupling,-15 to -20,dB,indicative order only
+expected,active_s11,-16.96/-11.18/-16.69,dB,measured at 3.70 GHz; see results/csv/m8_array_validation.csv
+criterion,C1,9.47 +/- 1.0,dBi,"Gain reseau vs element mesure; G_el,mes + 10log10(3) = 9.47 dBi"
+criterion,C2,9.77 +/- 1.5,dBi,Gain reseau vs hypothese d'optimisation; N x G_el = 9.77 dBi (A11)
+criterion,C3,<= -10,dB,"S11 actif des 3 elements; 3.67-3.73 GHz, complexe, Data Display"
+criterion,C4,<= -15,dB,"Couplage mutuel |S21|,|S31|,|S32|; a 3.70 GHz, indicatif"
+criterion,C5,34 +/- 6,deg,HPBW dans le plan du reseau (phi=0); total pattern estimate; AF alone = 36.1 deg
+criterion,C6,11.5 +/- 1.0,dBi,Directivite du reseau; indicatif

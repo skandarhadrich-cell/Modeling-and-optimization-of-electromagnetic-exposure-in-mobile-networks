@@ -1,0 +1,15 @@
+quantity,value,unit
+wavelength_m,0.0810249886486,m
+spacing_min_m,0.0405124943243,m
+near_field_m,0.0128955274574,m
+power_density_a_w_m2,0.0201316848418,W/m^2
+incident_field_a_v_m,3.89466710797,V/m
+received_power_a_w,1.05173957682e-05,W
+eirp_a_w,632.455532034,W
+noise_power_w,4.01338918694e-13,W
+interference_power_w,1.05173957682e-08,W
+sinr_ref_db,29.9998342784,dB
+rate_ref_bps,199343425.246,bit/s
+sinr_min_linear,31,-
+sinr_min_db,14.9136169383,dB
+rate_with_margin_bps,119478254.521,bit/s

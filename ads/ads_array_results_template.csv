@@ -1,0 +1,53 @@
+# Handoff template for the ADS 2017 three-element array run.
+# Copy this file to results/csv/ads_array_results.csv and fill every value.
+# source: exported | datadisplay | manual | not_measured
+# Never guess a value. If a quantity was not read, write not_measured.
+item,value,unit,source,note
+substrate_tand,,,-,material dialog; do not assume 0.0037
+port_weighting,,,-,yes/no: per-port amplitude/phase in Far Fields
+farfield_power_reference,,,-,incident or accepted power for the gain
+passive_s11_min,,dB,datadisplay,P1 driven; P2/P3 matched
+passive_s11_min_freq,,GHz,datadisplay,
+passive_s22_min,,dB,datadisplay,P2 driven; P1/P3 matched
+passive_s22_min_freq,,GHz,datadisplay,
+passive_s33_min,,dB,datadisplay,P3 driven; P1/P2 matched
+passive_s33_min_freq,,GHz,datadisplay,
+s11_3p70_db,,dB,datadisplay,
+s11_3p70_phase,,deg,datadisplay,
+s22_3p70_db,,dB,datadisplay,
+s22_3p70_phase,,deg,datadisplay,
+s33_3p70_db,,dB,datadisplay,
+s33_3p70_phase,,deg,datadisplay,
+s21_3p70_db,,dB,datadisplay,
+s21_3p70_phase,,deg,datadisplay,
+s31_3p70_db,,dB,datadisplay,
+s31_3p70_phase,,deg,datadisplay,
+s32_3p70_db,,dB,datadisplay,
+s32_3p70_phase,,deg,datadisplay,
+sact1_min_db,,dB,datadisplay,S11+S12+S13
+sact1_min_freq,,GHz,datadisplay,
+sact1_3p70_db,,dB,datadisplay,
+sact1_3p70_phase,,deg,datadisplay,
+sact1_vswr2_bw,,MHz,datadisplay,
+sact2_min_db,,dB,datadisplay,S22+S21+S23
+sact2_min_freq,,GHz,datadisplay,
+sact2_3p70_db,,dB,datadisplay,
+sact2_3p70_phase,,deg,datadisplay,
+sact2_vswr2_bw,,MHz,datadisplay,
+sact3_min_db,,dB,datadisplay,S33+S31+S32
+sact3_min_freq,,GHz,datadisplay,
+sact3_3p70_db,,dB,datadisplay,
+sact3_3p70_phase,,deg,datadisplay,
+sact3_vswr2_bw,,MHz,datadisplay,
+sact_worst_3p67_3p73_db,,dB,datadisplay,worst of the three over the band
+gain_3p70,,dBi,datadisplay,array excitation; state the power reference
+directivity_3p70,,dBi,datadisplay,
+efficiency_3p70,,%,datadisplay,
+theta_peak,,deg,datadisplay,
+phi_peak,,deg,datadisplay,
+pin_3p70,,W,datadisplay,
+prad_3p70,,W,datadisplay,
+hpbw_phi0,,deg,datadisplay,plane containing the array axis
+s11_band_low,,GHz,manual,-9.54 dB crossing if markers are used
+s11_band_high,,GHz,manual,
+notes,,,-,deviations, missing exports, anything else

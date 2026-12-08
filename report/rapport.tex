@@ -1,0 +1,1603 @@
+% =====================================================================
+%  Rapport final -- Modelisation et optimisation de l'exposition
+%  electromagnetique dans les reseaux mobiles 5G/6G a 3,7 GHz
+%  Compilation : pdflatex rapport.tex (deux fois)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+
+% --- Mise en page -----------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{blue!45!black}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{blue!55!black}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlist{leftmargin=1.3em,topsep=2pt,itemsep=1pt}
+\captionsetup{font=small,skip=3pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\emergencystretch}{3em}
+\newcommand{\SAR}{\mathrm{SAR}}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\appendixname}{Annexe}
+\renewcommand{\refname}{Références}
+
+% --- Chemins des figures ---------------------------------------------
+\graphicspath{{../results/figures/python/}{../results/figures/ads/}{logos/}}
+
+% --- Figure ADS avec placeholder si la capture n'existe pas ----------
+\newcommand{\adsfigure}[2][0.82]{%
+  \IfFileExists{../results/figures/ads/#2}{%
+    \includegraphics[width=#1\linewidth]{#2}%
+  }{%
+    \fbox{\parbox[c][5.5cm][c]{#1\linewidth}{\centering\itshape
+      Capture ADS à insérer\\[2mm]
+      \texttt{\detokenize{results/figures/ads/#2}}}}%
+  }%
+}
+
+\begin{document}
+\sloppy
+
+% =====================================================================
+%  PAGE DE GARDE
+% =====================================================================
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[t]{0.16\textwidth}
+  \includegraphics[width=\linewidth]{utm.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.16\textwidth}\raggedleft
+  \includegraphics[width=\linewidth]{enit.png}
+\end{minipage}
+
+\begin{center}
+  \vspace{0.6cm}
+  {\large République Tunisienne}\\[0.30cm]
+  {\large Ministère de l'Enseignement Supérieur et}\\[0.05cm]
+  {\large de la Recherche Scientifique}\\[0.30cm]
+  {\large Université de Tunis El Manar}\\[0.30cm]
+  {\large École Nationale d'Ingénieurs de Tunis}\\[0.30cm]
+  {\large Département Technologies de l'Information et de la Communication}
+
+  \vspace{1.0cm}
+  {\huge\bfseries Mini-projet de Radiofréquences}\\[0.35cm]
+  {\Large\bfseries Rapport final}
+
+  \vspace{0.9cm}
+  {\Large Modélisation et optimisation de l'exposition électromagnétique\\[0.15cm]
+   dans les réseaux mobiles}\\[0.5cm]
+  {\large\itshape Outil d'aide à la décision et validation ADS}\\[0.8cm]
+  {\large Cas d'étude 5G (bande $3{,}7$~GHz), perspectives 6G}
+
+  \vspace{1.3cm}
+  {\large\bfseries Élaboré par :}\\[0.22cm]
+  {\Large Skandar Hadrich \& Med Amine Jileni}
+
+  \vspace{0.85cm}
+  {\large\bfseries Classe :}\\[0.22cm]
+  {\large 3\textsuperscript{ème} Année TEL 1}
+
+  \vspace{0.85cm}
+  {\large\bfseries Encadré par :}\\[0.22cm]
+  {\Large Taoufik Aguili}
+
+  \vfill
+  {\large Année Universitaire : 2026--2027}
+\end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% =====================================================================
+%  RESUME
+% =====================================================================
+\clearpage
+\thispagestyle{plain}
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+Ce rapport présente un outil d'aide à la décision pour l'exposition
+électromagnétique dans les réseaux mobiles 5G à $3{,}7$~GHz, avec des
+perspectives 6G. La chaîne
+complète est implémentée en Python : propagation en espace libre, réseau
+linéaire d'antennes, solveur multicouche exact de la tête, débit d'absorption
+spécifique (SAR), modèle de Pennes, potentiel transmembranaire, chaîne de
+communication et optimisation par essaim particulaire (PSO) et algorithme
+génétique (GA). Une validation indépendante du patch d'antenne a été réalisée
+sous Keysight ADS 2017 : résonance à $3{,}702$~GHz, $S_{11}=-22{,}4$~dB,
+gain $4{,}70$~dBi (référence : puissance acceptée). Une validation sous ADS
+d'un réseau de trois patchs donne un gain de $8{,}3$--$8{,}5$~dBi
+($\approx1$~dB sous l'idéal $G_{\text{él}}N$), un couplage $\le-18{,}9$~dB et
+un $S_{11}$ actif $\le-11$~dB à $3{,}70$~GHz ; la bande adaptée active
+($\approx28$--$34$~MHz) reste proche de celle de l'élément seul. La réduction
+de SAR de $86{,}5\,\%$ reste une conséquence de l'EIRP.
+
+Les résultats montrent que, dans la géométrie colocalisée retenue,
+$S/P_r = 4\pi/\lambda^2$ : le gain du réseau ne peut pas réduire le SAR, seule
+la puissance rayonnée le peut. L'optimisation trouve $N^\ast = 3$,
+$P_t^\ast = 8{,}98$~W (EIRP $= 85{,}2$~W), soit un SAR de crête réduit de
+$86{,}5\,\%$ par rapport à la configuration de référence, tout en conservant
+$141{,}7$~Mbit/s (au-dessus de l'exigence de $100$~Mbit/s). Les contraintes
+thermique ($\Delta T \le 2$~K) et membranaire ($|\Delta V_m| \le 1$~mV) ne sont
+jamais actives : elles sont respectées avec une marge de plusieurs ordres de grandeur. Le
+scénario terminal ($0{,}2$~W à $2$~cm) est le seul cas limite, et son verdict
+dépend de la méthode de moyennage du SAR (point vs 10~g). Le rapport discute
+explicitement ces limites et fournit le registre complet des hypothèses.
+
+\vspace{0.4cm}
+\noindent\textbf{Mots-clés :} exposition électromagnétique, 5G, perspectives 6G, 3,7~GHz,
+SAR, modèle multicouche, Pennes, PSO, algorithme génétique, ADS.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% =====================================================================
+%  1. INTRODUCTION
+% =====================================================================
+\section{Introduction et problématique}
+
+\subsection{Contexte}
+La densification des réseaux mobiles 5G, puis 6G, s'accompagne d'une
+augmentation du nombre d'antennes, de la fréquence et de la puissance
+rayonnée. La bande $3{,}5$--$3{,}8$~GHz est aujourd'hui largement déployée ;
+elle constitue un compromis entre couverture et capacité. L'étude de cas est
+limitée à cette bande 5G ; les bandes millimétriques 6G ne sont abordées
+qu'en perspectives. Dans ce contexte, la question de l'exposition humaine
+n'est plus un simple contrôle
+réglementaire : elle devient une contrainte de dimensionnement, au même titre
+que le débit ou la consommation énergétique.
+
+\subsection{Problématique}
+Le problème consiste à choisir la configuration d'un réseau d'antennes
+(nombre d'éléments $N$, puissance totale $P_t$, pointage) qui minimise un
+compromis entre exposition, température, potentiel membranaire, énergie, débit
+et coût, sous les contraintes
+\begin{equation}
+  \SAR \le 2~\text{W/kg}, \qquad
+  \Delta T \le 2~\text{K}, \qquad
+  |\Delta V_m| \le 1~\text{mV}, \qquad
+  R_b \ge 100~\text{Mbit/s}.
+  \label{eq:constraints}
+\end{equation}
+
+\subsection{Contributions}
+Ce travail apporte cinq contributions :
+\begin{enumerate}
+  \item un solveur multicouche \emph{exact} (impédances récursives, réflexions
+        multiples) comparé à la formule simplifiée du cahier des charges ;
+  \item une chaîne thermique et membranaire validée par des tests analytiques
+        (limite homogène, bilan d'énergie, convergence) ;
+  \item une optimisation PSO/GA reproductible, vérifiée par un balayage
+        exhaustif ;
+  \item un front de Pareto exposition--débit utilisable comme outil d'aide à la
+        décision ;
+  \item une procédure de validation ADS strictement limitée à l'antenne RF,
+        séparée de la validation biologique.
+\end{enumerate}
+
+\subsection{Plan}
+La section~\ref{sec:cahier} rappelle le cahier des charges et les corrections
+méthodologiques. La section~\ref{sec:modele} décrit le modèle physique. La
+section~\ref{sec:comm} présente la chaîne de communication et d'énergie. La
+section~\ref{sec:optim} détaille l'optimisation. La section~\ref{sec:resultats}
+donne les résultats, la section~\ref{sec:ads} la validation ADS, et la
+section~\ref{sec:limites} les limites. La section~\ref{sec:conclusion}
+conclut.
+
+% =====================================================================
+%  2. CAHIER DES CHARGES ET CORRECTIONS
+% =====================================================================
+\section{Cahier des charges et corrections méthodologiques}
+\label{sec:cahier}
+
+\subsection{Étapes du cahier des charges}
+Le cahier des charges initial comporte quinze étapes, de la définition des
+paramètres physiques à la rédaction du rapport. Le tableau~\ref{tab:etapes}
+les résume et indique leur statut dans l'outil.
+
+\begin{table}[H]
+\centering
+\caption{Étapes du cahier des charges et statut d'implémentation.}
+\label{tab:etapes}
+\small
+\begin{tabularx}{\linewidth}{@{}cXc@{}}
+\toprule
+\textbf{Étape} & \textbf{Contenu} & \textbf{Statut} \\
+\midrule
+0 & Paramètres physiques à 3,7~GHz & fait \\
+1 & Objectif $J(X)$, poids, contraintes & fait \\
+2 & Décomposition de $J$ & fait \\
+3 & Champ de la BTS (propagation) & fait \\
+4 & Réseau d'antennes $F(\theta,\phi)$ et gain & fait \\
+5 & Champ dans la tête (multicouche) & fait (exact) \\
+6 & SAR & fait \\
+7 & Température (Pennes) & fait \\
+8 & Potentiel membranaire & fait \\
+9 & SINR et débit & fait \\
+10 & Énergie et coût & fait \\
+11 & Optimisation (PSO, GA) & fait \\
+12 & Balayage de $N$ et convergence & fait \\
+13 & Sensibilité et Pareto & fait \\
+14 & Validation ADS de l'antenne & fait (patch + réseau ; C3 et C6 non atteints) \\
+15 & Rapport final & ce document \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Corrections et choix documentés}
+Le cahier des charges contient plusieurs incohérences mathématiques ou
+ambiguïtés. Elles sont corrigées ici ; l'objectif et les poids sont conservés,
+\textbf{sauf} $w_3=0$ en phase~1 (A5).
+
+\begin{table}[H]
+\centering
+\caption{Corrections méthodologiques et justification.}
+\label{tab:corrections}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Point} & \textbf{Correction et justification} \\
+\midrule
+Interférence $P_I$ &
+Le cahier des charges impose $\mathrm{SIR}=30$~dB. Si $P_I$ était une
+\emph{proportion} de $P_r$, le SINR serait constant et le débit indépendant de
+$P_t$ : l'optimisation dégénérerait. On fige donc $P_I = 1{,}0517\times10^{-8}$~W,
+calibré une fois à la référence. Le SIR de 30~dB devient une propriété de
+$X_{\mathrm{ref}}$, pas un invariant. \\
+Température $\Delta T$ &
+La définition $\Delta T = \max(T)-T_b$ est mal posée : avec convection de
+surface, le maximum de $T$ peut être \emph{inférieur} à $37$~°C pour le
+scénario BTS. On utilise l'incrément induit par le SAR,
+$\Delta T = \max(T_{\text{avec SAR}} - T_{\text{sans SAR}})$. \\
+Objectif à la référence &
+Avec $w_3=0$, les termes positifs somment à $0{,}47$ et le terme de débit vaut
+$-0{,}5$ : $J(X_{\mathrm{ref}})=-0{,}03$ et non $0$. Chaque \emph{terme} vaut
+bien $1$ à la référence. \\
+Membrane &
+À $3{,}7$~GHz, $\omega\tau_m \approx 2{,}3\times10^{8}$ et
+$|\Delta V_m| \sim 10^{-9}$~V. Normaliser par cette valeur n'a pas de sens
+numérique ; on garde $w_3=0$ en phase~1 et on calcule $\Delta V_m$ pour
+mémoire. \\
+Géométrie &
+La tête et l'équipement servi sont supposés colocalisés à $50$~m, avec un
+décalage latéral de $0{,}3$~m ($0{,}34^\circ$). Cette géométrie est
+volontairement défavorable au beamforming et rend le résultat honnête. \\
+Scénario terminal &
+Le scénario $0{,}2$~W à $2$~cm n'est pas optimisé par $X_{\mathrm{BTS}}$ : il
+constitue une vérification de faisabilité séparée. \\
+Taille du réseau &
+$N^\ast$ dépend des poids énergie/coût (il varie de $1$ à $16$ sur la carte de
+sensibilité). L'optimum est plat en $N$ ; on le présente avec sa carte, pas
+comme une constante physique. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Registre des hypothèses}
+Le tableau~\ref{tab:hypotheses} reprend les hypothèses A1--A17. Elles sont
+toutes explicites dans le code (\texttt{ASSUMPTIONS.md}).
+
+\begin{table}[H]
+\centering
+\caption{Registre des hypothèses.}
+\label{tab:hypotheses}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}c p{3.4cm} X@{}}
+\toprule
+\textbf{ID} & \textbf{Domaine} & \textbf{Décision} \\
+\midrule
+A1 & Interférence & $P_I$ absolu fixé, calibré à $X_{\mathrm{ref}}$. \\
+A2 & Géométrie & Tête à $0{,}3$~m latéralement de l'UE, à $50$~m. \\
+A3 & Scénario B & Vérification séparée, non optimisée. \\
+A4 & Incidence & Incidence normale ; le pointage agit via $|F(\theta_{\text{tête}})|$. \\
+A5 & Membrane & $w_3=0$ en phase~1 ; $\Delta V_m$ calculé pour mémoire. \\
+A6 & Thermique & $k$, $c$, $w_b$ issus de la littérature (valeurs ci-dessous). \\
+A7 & Récepteur & $G_r=0$~dBi, polarisation verticale. \\
+A8 & Moyennage SAR & Proxy 1D de moyenne 10~g, non normatif IEEE/IEC. \\
+A9 & ADS & Graine analytique sur RO4350B ($\varepsilon_r=3{,}66$, $\tan\delta=0{,}0037$, $h=0{,}762$~mm). Les deux runs ADS 2017 utilisent un diélectrique générique ($\varepsilon_r=3{,}66$, $h=0{,}635$~mm, 25~mil), non référencé RO4350B ; $\tan\delta=0{,}0037$ relevé dans \texttt{proj.ltd} (run réseau), valeur non visible sur la capture GUI du patch. \\
+A10 & Objectif & $J(X_{\mathrm{ref}})=-0{,}03$ avec $w_3=0$. \\
+A11 & Puissance & $P_t$ est la puissance totale ; $G_t=G_{\text{él}}N$, $G_{\text{él}}=5$~dBi. La référence de gain de l'optimiseur est la puissance \emph{incidente} ; ADS sort le gain réf. puissance acceptée. \\
+A12 & Tête & Empilement plan 1D normalisé à la surface de la peau. \\
+A13 & Température & Incrément induit par le SAR, pas $\max(T)-T_b$. \\
+A14 & Vecteur de décision & $P_t$ optimisé pour chaque $N$ ; pointage inactif en colocalisé. \\
+A15 & Proxy 10~g & Fenêtre = côté du cube $(\approx 2{,}1$~cm$)$. \\
+A16 & Taille optimale & $N^\ast$ dépend des poids ; carte de sensibilité fournie. \\
+A17 & Réseau ADS & Trois patchs identiques, plan~H, $d=\lambda/2$, trois ports TML ; critères C1--C6 pré-enregistrés (\S\ref{sec:array_protocol}). Run headless exécuté : C1 marginal, C2 passe avec marge faible, C4/C5 passent, C3 et C6 échouent ; $G_t=G_{\text{él}}N$ non confirmé robustement. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les paramètres thermiques (A6) sont : pour la peau $k=0{,}37$~W/(m$\cdot$K),
+$c=3391$~J/(kg$\cdot$K), $w_b=0{,}008$~s$^{-1}$ ; pour la graisse
+$0{,}16$, $2348$, $0{,}003$ ; pour l'os cortical $0{,}32$, $1313$, $0{,}001$ ;
+pour le LCR $0{,}62$, $4000$, $0$ ; pour le cerveau $0{,}565$, $3630$,
+$0{,}008$. Sang : $\rho_b=1050$~kg/m$^3$, $c_b=3617$~J/(kg$\cdot$K),
+$T_b=37$~°C. Surface : $h=10$~W/(m$^2\cdot$K), $T_{\text{air}}=25$~°C.
+
+% =====================================================================
+%  3. MODELE PHYSIQUE
+% =====================================================================
+\section{Modèle physique}
+\label{sec:modele}
+
+\subsection{Propagation en espace libre}
+À la distance $d=50$~m, la densité de puissance et le champ électrique de
+crête s'écrivent
+\begin{equation}
+  S = \frac{P_t G_t}{4\pi d^2}, \qquad
+  E_0 = \sqrt{2\eta_0 S}, \qquad \eta_0 = 376{,}73~\Omega .
+\end{equation}
+La puissance reçue par une antenne de gain $G_r$ est donnée par Friis :
+\begin{equation}
+  P_r = P_t G_t G_r \left(\frac{\lambda}{4\pi d}\right)^2 .
+\end{equation}
+En combinant les deux relations, on obtient l'invariance fondamentale
+\begin{equation}
+  \boxed{\frac{S}{P_r} = \frac{4\pi}{\lambda^2} = 1914~\text{m}^{-2}}
+  \label{eq:invariance}
+\end{equation}
+indépendante de $G_t$, $N$ et du pointage. \textbf{Conséquence :} à puissance
+reçue fixée, le SAR de la tête est fixé ; le gain du réseau ne peut pas le
+réduire. Toute réduction de SAR est donc une réduction d'EIRP, pas un effet de
+formation de faisceau. C'est le résultat central du rapport, \emph{dans cette
+géométrie colocalisée}.
+
+Pour le scénario terminal à $2$~cm, $d=1{,}55\,\lambda/(2\pi)$ : le modèle
+d'onde plane n'est qu'un premier ordre, ce qui justifie son traitement séparé.
+
+\subsection{Réseau linéaire d'antennes}
+Pour un réseau uniforme de $N$ éléments espacés de $d=\lambda/2$, le facteur
+de réseau vaut
+\begin{equation}
+  F(\theta) = \sum_{n=0}^{N-1} a_n e^{j(\beta_n + k n d \sin\theta)},
+\end{equation}
+avec $\beta_n = -k n d \sin\theta_0$ pour pointer vers $\theta_0$. Le gain et
+la largeur de faisceau à mi-puissance sont
+\begin{equation}
+  G(\theta) = G_{\text{él}} N |F_{\text{norm}}(\theta)|^2, \qquad
+  \mathrm{HPBW} \approx \frac{0{,}886\,\lambda}{N d}.
+\end{equation}
+Pour $N=16$, $\mathrm{HPBW}=6{,}35^\circ$, alors que la séparation
+tête--équipement vaut $0{,}34^\circ$ : le réseau ne peut pas les résoudre.
+C'est pourquoi le pointage est inactif dans l'optimisation (A14).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{fig01_array_geometry.png}
+\caption{Géométrie du réseau linéaire uniforme ($N=10$, $d=\lambda/2$).}
+\label{fig:array}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{fig04_array_pattern.png}
+\caption{Diagramme du réseau ($N=10$) en pointage broadside et à $30^\circ$.}
+\label{fig:pattern}
+\end{figure}
+
+\subsection{Modèle multicouche de la tête}
+La tête est modélisée par cinq couches planes (peau, graisse, os cortical,
+LCR, cerveau) en incidence normale. Chaque milieu est caractérisé par
+$\varepsilon_c = \varepsilon_0\varepsilon_r - j\sigma/\omega$,
+$\gamma = j\omega\sqrt{\mu\varepsilon_c}$ et $\eta=\sqrt{\mu/\varepsilon_c}$.
+Le solveur calcule l'impédance d'entrée par récurrence,
+\begin{equation}
+  Z_{\text{in},i} = \eta_i
+  \frac{Z_{\text{in},i+1} + \eta_i \tanh(\gamma_i e_i)}
+       {\eta_i + Z_{\text{in},i+1}\tanh(\gamma_i e_i)},
+\end{equation}
+puis propage les amplitudes avant/arrière à chaque interface. Il conserve donc
+\emph{toutes} les réflexions multiples, contrairement à la formule simplifiée
+du cahier des charges
+$E_{\text{cerveau}} = E_0\prod_i \tau_i e^{-\alpha_i e_i}$.
+
+\begin{table}[H]
+\centering
+\caption{Propriétés diélectriques à 3,7~GHz (modèle de Gabriel).}
+\label{tab:tissus}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Couche} & $\varepsilon_r$ & $\sigma$ (S/m) & $\rho$ (kg/m$^3$) & $e$ (mm) \\
+\midrule
+Peau          & 36,84 & 2,15 & 1109 & 2 \\
+Graisse       & 5,15  & 0,17 & 911  & 5 \\
+Os cortical   & 10,69 & 0,66 & 1908 & 7 \\
+LCR           & 64,24 & 4,81 & 1007 & 2 \\
+Cerveau       & 47,01 & 2,81 & 1045 & $\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le coefficient de réflexion à l'interface air--peau vaut
+$|\Gamma_{\text{in}}|=0{,}794$, soit $63\,\%$ de la puissance réfléchie. Le
+bilan de puissance (incident = réfléchi + absorbé + transmis à l'infini) est
+vérifié à $1{,}9\times10^{-5}$ près pour $\Delta z=10^{-6}$~m. Le solveur exact
+donne un champ au niveau du cerveau de $0{,}382$~V/m contre $0{,}404$~V/m pour
+la formule simplifiée, soit un écart de $5{,}3\,\%$ : la formule du cahier des
+charges est acceptable en première estimation, mais le solveur exact est
+retenu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig02_field_distribution.png}
+\caption{Module du champ électrique dans les cinq couches, scénarios BTS et
+terminal. Le champ remonte dans la graisse et l'os à cause de l'onde
+stationnaire (faible perte + réflexion profonde) ; ce n'est pas une erreur.}
+\label{fig:field}
+\end{figure}
+
+\subsection{Débit d'absorption spécifique}
+Le SAR local est
+\begin{equation}
+  \SAR(z) = \frac{\sigma |E(z)|^2}{2\rho} \quad \text{(W/kg)} .
+\end{equation}
+Le SAR de crête est la valeur maximale sur le profil. Un proxy de moyenne
+10~g est calculé par fenêtre glissante de la taille du cube
+$(\Delta m/\rho)^{1/3}\approx 2{,}1$~cm ; il est clairement identifié comme un
+proxy 1D, non conforme à la norme IEEE/IEC 62704.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig03_sar_distribution.png}
+\caption{SAR local dans les cinq couches. Le scénario terminal dépasse
+$2$~W/kg en valeur ponctuelle ($2{,}65$~W/kg) mais reste à $0{,}52$~W/kg en
+moyenne 10~g.}
+\label{fig:sar}
+\end{figure}
+
+\subsection{Modèle thermique de Pennes}
+L'équation de Pennes 1D s'écrit
+\begin{equation}
+  \rho c \frac{\partial T}{\partial t}
+  = k\frac{\partial^2 T}{\partial z^2}
+  + \rho\,\SAR
+  - \rho_b c_b w_b (T-T_b),
+\end{equation}
+avec convection à la surface ($h=10$~W/(m$^2\cdot$K), $T_{\text{air}}=25$~°C)
+et condition de Dirichlet $T=T_b=37$~°C en profondeur. Le régime permanent est
+résolu par un système tridiagonal (volumes finis, conductivités de face
+harmoniques) ; le transitoire par différences finies explicites. La limite
+homogène sans conduction redonne exactement
+\begin{equation}
+  \Delta T_\infty = \frac{\rho\,\SAR}{\rho_b c_b w_b},
+\end{equation}
+ce qui valide l'implémentation à la précision machine. Le bilan d'énergie au
+régime permanent est fermé à $10^{-5}$ près.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{fig05_temperature.png}
+\caption{Élévation de température induite par le SAR (régime permanent). Les
+deux scénarios sont très en dessous de la contrainte de $2$~K.}
+\label{fig:temperature}
+\end{figure}
+
+\subsection{Potentiel transmembranaire}
+Le modèle RC de la membrane donne
+\begin{equation}
+  C_m\frac{dV_m}{dt} + \frac{V_m}{R_m} = I_{\text{EM}},
+  \qquad I_{\text{EM}} = \sigma E_{\text{int}} A_{\text{eff}},
+\end{equation}
+d'où, en régime harmonique,
+\begin{equation}
+  |\Delta V_m| = \frac{R_m |I_{\text{EM}}|}
+                      {\sqrt{1+(\omega\tau_m)^2}},
+  \qquad \tau_m = R_m C_m .
+\end{equation}
+Avec $\tau_m=10$~ms, $r_{\text{cell}}=10$~µm et $C_m=1$~µF/cm$^2$, on obtient
+$|\Delta V_m|\approx 1{,}15\times10^{-9}$~V pour le scénario BTS et
+$5{,}13\times10^{-8}$~V pour le terminal, soit plusieurs ordres de grandeur
+sous la limite de $1$~mV.
+
+% =====================================================================
+%  4. CHAINE DE COMMUNICATION ET ENERGIE
+% =====================================================================
+\section{Chaîne de communication et énergie}
+\label{sec:comm}
+
+Le bruit thermique et le SINR s'écrivent
+\begin{equation}
+  P_N = k_B T_0 B F, \qquad
+  \mathrm{SINR} = \frac{P_r}{P_I+P_N},
+\end{equation}
+avec $B=20$~MHz, $T_0=290$~K, $F=7$~dB. Le débit de Shannon est
+\begin{equation}
+  R_b = B\log_2(1+\mathrm{SINR}).
+\end{equation}
+Pour $R_{b,\min}=100$~Mbit/s, on obtient
+$\mathrm{SINR}_{\min}=2^{R_{b,\min}/B}-1=31$, soit $14{,}91$~dB. La puissance
+reçue minimale et l'EIRP minimal sont
+\begin{equation}
+  P_{r,\min} = \mathrm{SINR}_{\min}(P_I+P_N),
+  \qquad
+  \mathrm{EIRP}_{\min} = P_{r,\min}\left(\frac{4\pi d}{\lambda}\right)^2 .
+\end{equation}
+L'énergie consommée et le coût d'antenne sont
+\begin{equation}
+  E_{\text{cons}} = P_t T_u, \qquad C_{\text{ant}} = N C_{\text{él}}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Valeurs de référence à $X_{\mathrm{ref}}$ ($N=10$, $P_t=20$~W,
+$G_t=15$~dBi, $d=50$~m).}
+\label{tab:reference}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Grandeur} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+Longueur d'onde $\lambda$ & $8{,}1025$ & cm \\
+Espacement $\lambda/2$ & $4{,}0512$ & cm \\
+Champ proche $\lambda/2\pi$ & $1{,}2896$ & cm \\
+Densité de puissance $S$ & $0{,}020132$ & W/m$^2$ \\
+Champ incident $E_0$ & $3{,}8947$ & V/m \\
+Puissance reçue $P_r$ & $10{,}517$ & µW \\
+EIRP & $632{,}46$ & W \\
+Bruit $P_N$ & $4{,}0134\times10^{-13}$ & W \\
+Interférence $P_I$ & $1{,}0517\times10^{-8}$ & W \\
+SINR de référence & $30{,}00$ & dB \\
+Débit $R_{b,\mathrm{ref}}$ & $199{,}3$ & Mbit/s \\
+$\mathrm{SINR}_{\min}$ & $31{,}0$ ($14{,}91$~dB) & -- \\
+Débit avec marge $3$~dB & $119{,}5$ & Mbit/s \\
+EIRP minimal & $19{,}61$ & W \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{fig06_rate_vs_power.png}
+\caption{Débit de Shannon en fonction de $P_t$, pour $N=1$ et $N=10$. Les
+points marquent la puissance minimale pour $100$~Mbit/s.}
+\label{fig:rate}
+\end{figure}
+
+% =====================================================================
+%  5. OPTIMISATION
+% =====================================================================
+\section{Optimisation}
+\label{sec:optim}
+
+\subsection{Variables et objectif}
+En phase~1, le vecteur de décision est réduit à $P_t$ pour chaque $N$, avec
+$N$ balayé de $1$ à $16$ (A14). L'objectif est celui du cahier des charges,
+sans modification des poids :
+\begin{equation}
+  J(X) = w_1\frac{\SAR}{\SAR_0}
+       + w_2\frac{\Delta T}{\Delta T_0}
+       + w_3\frac{|\Delta V_m|}{\Delta V_{m,0}}
+       + w_4\frac{E}{E_0}
+       - w_5\frac{R_b}{R_{b,0}}
+       + w_6\frac{C}{C_0},
+  \label{eq:objectif}
+\end{equation}
+avec $(w_1,\dots,w_6)=(0{,}20;0{,}10;0{,}03;0{,}07;0{,}50;0{,}10)$. En
+phase~1, $w_3=0$ (A5), donc $J(X_{\mathrm{ref}})=-0{,}03$ (A10).
+
+\subsection{Contraintes et pénalité}
+Les contraintes~\eqref{eq:constraints} sont normalisées en $g_q\le 0$ et
+ajoutées sous forme quadratique :
+\begin{equation}
+  \tilde J(X) = J(X) + \mu\sum_q \max(0,g_q)^2, \qquad \mu=10^3 .
+\end{equation}
+Les bornes sont $N\in[1,16]$ et $P_t\in[0{,}01;40]$~W.
+
+\subsection{Mise à l'échelle linéaire}
+Le SAR, l'élévation de température et le champ sont linéaires en EIRP. Le
+solveur électromagnétique et le solveur de Pennes sont donc exécutés
+\emph{une seule fois} à la référence, puis mis à l'échelle :
+\begin{equation}
+  \SAR = k_{\SAR}\,\mathrm{EIRP}, \quad
+  \Delta T = k_{\Delta T}\,\mathrm{EIRP}, \quad
+  \Delta V_m = k_{V}\sqrt{\mathrm{EIRP}}.
+\end{equation}
+Seul le débit de Shannon est non linéaire. Cette mise à l'échelle est exacte
+dans le modèle et rend l'optimisation peu coûteuse.
+
+\subsection{PSO et algorithme génétique}
+Le PSO utilise $30$ particules, $60$ itérations, une inertie de $0{,}7$ et des
+coefficients cognitif/social de $1{,}5$. L'algorithme génétique utilise une
+population de $30$ individus, $60$ générations, une sélection par tournoi, un
+croisement barycentrique et une mutation gaussienne ($\sigma=0{,}12$). Les deux
+algorithmes ont le même budget d'évaluation ($\approx 1800$) et sont lancés
+avec $10$ graines différentes. En phase~1, le problème est en réalité
+unidimensionnel en $P_t$ pour chaque $N$ : PSO et GA sont donc surdimensionnés.
+Ils sont conservés pour la généralité de la phase~2, et leur résultat est
+recoupé par le balayage exhaustif ($24\,000$ évaluations).
+
+% =====================================================================
+%  6. RESULTATS
+% =====================================================================
+\section{Résultats}
+\label{sec:resultats}
+
+\subsection{Validation du modèle}
+La chaîne est couverte par $26$ tests automatisés, tous réussis. Ils vérifient
+notamment : la reproduction des valeurs de référence, l'invariance
+$4\pi/\lambda^2$, la limite homogène, la conservation de l'énergie, la
+convergence en pas de grille, l'accord solveur exact / formule simplifiée, la
+limite de Pennes $\Delta T_\infty$, le bilan d'énergie thermique, la limite de
+Shannon et l'accord PSO/GA.
+
+\subsection{Exposition de référence}
+Le tableau~\ref{tab:exposition} résume les deux scénarios. Le scénario BTS est
+trois ordres de grandeur sous la limite de $2$~W/kg. Le scénario terminal
+dépasse la limite en valeur ponctuelle mais pas en moyenne 10~g : c'est le
+seul cas où le verdict dépend de la méthode de moyennage.
+
+\begin{table}[H]
+\centering
+\caption{Exposition des deux scénarios.}
+\label{tab:exposition}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Scénario} & $S$ (W/m$^2$) & $E_0$ (V/m) & SAR crête (W/kg) & Proxy 10~g (W/kg) \\
+\midrule
+BTS ($20$~W, $50$~m) & $0{,}0201$ & $3{,}895$ & $1{,}342\times10^{-3}$ & $2{,}62\times10^{-4}$ \\
+Terminal ($0{,}2$~W, $2$~cm) & $39{,}79$ & $173{,}1$ & $2{,}652$ & $0{,}518$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les contraintes thermique et membranaire sont également très loin d'être
+actives : $\Delta T = 3{,}29\times10^{-5}$~K (BTS) et $6{,}49\times10^{-2}$~K
+(terminal) ; $|\Delta V_m| = 1{,}15\times10^{-9}$~V et
+$5{,}13\times10^{-8}$~V.
+
+\subsection{Optimisation}
+Le tableau~\ref{tab:optim} compare la référence et l'optimum. Le PSO et le GA
+trouvent tous deux $J^\ast=-0{,}253538$, confirmé par un balayage exhaustif de
+$1\,500$ points par valeur de $N$ (soit $24\,000$ évaluations).
+
+\begin{table}[H]
+\centering
+\caption{Comparaison référence / optimum.}
+\label{tab:optim}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Grandeur} & \textbf{Référence} & \textbf{Optimum} & \textbf{Variation} \\
+\midrule
+$N$ & $10$ & $3$ & -- \\
+$P_t$ (W) & $20{,}00$ & $8{,}98$ & $-55{,}1\,\%$ \\
+EIRP (W) & $632{,}46$ & $85{,}19$ & $-86{,}5\,\%$ \\
+SAR crête (W/kg) & $1{,}342\times10^{-3}$ & $1{,}807\times10^{-4}$ & $-86{,}5\,\%$ \\
+$\Delta T$ (K) & $3{,}29\times10^{-5}$ & $4{,}43\times10^{-6}$ & $-86{,}5\,\%$ \\
+$|\Delta V_m|$ (V) & $1{,}15\times10^{-9}$ & $4{,}24\times10^{-10}$ & $-63{,}3\,\%$ \\
+$R_b$ (Mbit/s) & $199{,}3$ & $141{,}7$ & $-28{,}9\,\%$ \\
+Énergie (J) & $72\,000$ & $32\,328$ & $-55{,}1\,\%$ \\
+Coût (u.a.) & $10$ & $3$ & $-70\,\%$ \\
+$J$ & $-0{,}0300$ & $-0{,}2535$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'optimum est \emph{intérieur} : le débit vaut $141{,}7$~Mbit/s, au-dessus de
+l'exigence de $100$~Mbit/s. La contrainte de QoS n'est donc pas saturée ; c'est
+le poids $w_5=0{,}5$ qui pousse la puissance jusqu'à ce que le gain marginal de
+débit compense le coût marginal d'exposition et d'énergie. Le résultat est donc
+un compromis, pas une minimisation d'exposition à débit constant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig07_pso_convergence.png}
+\caption{Convergence du PSO (écart à l'optimum, échelle logarithmique,
+$10$ graines).}
+\label{fig:pso}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig08_ga_convergence.png}
+\caption{Convergence de l'algorithme génétique (même budget, $10$ graines).}
+\label{fig:ga}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{fig09_before_after.png}
+\caption{Comparaison des critères normalisés avant/après optimisation.}
+\label{fig:beforeafter}
+\end{figure}
+
+\subsection{Front de Pareto exposition--débit}
+Le front de Pareto de la figure~\ref{fig:pareto} donne le SAR minimal
+réalisable pour chaque débit requis. Il est obtenu en inversant la contrainte
+de QoS : pour chaque $R_{b,\min}$, on calcule
+$\mathrm{EIRP}_{\min}$ puis $\SAR = k_{\SAR}\mathrm{EIRP}_{\min}$. La courbe est
+exponentielle en $R_b$ (à cause de $\mathrm{SINR}_{\min}=2^{R_b/B}-1$). Elle
+permet de répondre à la question « quel débit puis-je garantir pour un niveau
+d'exposition donné ? ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\linewidth]{fig10_pareto.png}
+\caption{Front de Pareto exposition--débit. La référence et l'optimum se
+situent sur la frontière.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Sensibilité aux poids}
+La figure~\ref{fig:sensitivity_n} montre que $N^\ast$ varie de $1$ à $16$
+selon les poids énergie et coût. Aux poids par défaut, $N^\ast=3$. La
+figure~\ref{fig:sensitivity_w5} montre l'effet du poids de débit : lorsque
+$w_5$ passe de $0{,}1$ à $0{,}9$, $N^\ast$ passe de $2$ à $4$, $R_b$ de $100$
+à $162$~Mbit/s et le SAR de $3{,}1\,\%$ à $27{,}3\,\%$ de la référence.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{fig11_sensitivity_n.png}
+\caption{Optimum $N^\ast$ en fonction des poids énergie $w_4$ et coût $w_6$.}
+\label{fig:sensitivity_n}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig12_sensitivity_w5.png}
+\caption{Effet du poids de débit $w_5$ sur le débit, le SAR, $N^\ast$ et
+$P_t^\ast$.}
+\label{fig:sensitivity_w5}
+\end{figure}
+
+% =====================================================================
+%  7. VALIDATION ADS
+% =====================================================================
+\section{Validation ADS de l'antenne}
+\label{sec:ads}
+
+\subsection{Périmètre}
+La validation ADS porte \textbf{uniquement} sur l'antenne RF : adaptation
+(S11), diagramme de rayonnement, gain et directivité. Elle ne valide ni le SAR,
+ni la température, ni le potentiel membranaire : ces grandeurs relèvent du
+modèle Python et ne peuvent pas être mesurées dans un simulateur
+électromagnétique planar. Le patch est un \emph{artefact de validation} du
+front-end RF, pas le réseau utilisé dans l'optimisation. Deux runs distincts
+sont utilisés, avec des provenances différentes :
+\begin{itemize}
+  \item le \textbf{patch seul} a été simulé dans \textbf{Keysight ADS 2017} en
+        interface graphique ; ses valeurs ont été transcrites à la main depuis
+        l'interface et ses figures sont des captures GUI (\S\ref{sec:ads_patch}) ;
+  \item le \textbf{réseau trois éléments} a été simulé sous ADS 2017 en mode
+        \emph{headless} (\texttt{adsMomWrapper}) ; ses valeurs sont calculées à
+        partir des exports CITI, \texttt{proj.ant} et \texttt{proj.fff}, et ses
+        figures sont des reconstructions à partir de ces exports, pas des
+        captures d'écran (\S\ref{sec:array_protocol}).
+\end{itemize}
+La séparation entre validation RF et validation biologique reste explicite.
+
+\subsection{Conception du patch}
+Le patch est un résonateur rectangulaire à alimentation par encoche, dont la
+graine analytique est calculée sur Rogers RO4350B ($\varepsilon_r=3{,}66$,
+$\tan\delta=0{,}0037$, $h=0{,}762$~mm, cuivre $35$~µm). Le modèle de ligne de
+transmission donne
+$W=26{,}54$~mm, $L=21{,}00$~mm, une ligne $50~\Omega$ de $1{,}68$~mm et une
+profondeur d'encoche $y=7{,}40$~mm (tableau~\ref{tab:ads}). Ces valeurs sont
+une \emph{graine analytique} calculée pour $h=0{,}762$~mm.
+
+Le run ADS 2017 a toutefois utilisé un diélectrique générique
+($\varepsilon_r=3{,}66$, $h=0{,}635$~mm, 25~mil), non référencé comme
+RO4350B : 25~mil n'est pas une épaisseur standard du RO4350B. Il est plus
+mince que le substrat de A9 ($h=0{,}762$~mm). La capture du substrat ne montre
+pas $\tan\delta$ ; cette valeur n'a pas été relue. C'est une \textbf{faiblesse
+de la validation} : la graine analytique et le substrat ADS ne correspondent
+pas exactement. Dans la géométrie ADS, seule $L$ a été ajustée, de $21{,}00$ à
+$21{,}16$~mm ; $W=26{,}54$~mm, la largeur de ligne $1{,}68$~mm, la largeur
+d'encoche $2{,}28$~mm et $y=7{,}40$~mm n'ont pas été modifiés. Le premier run
+($L=21{,}00$~mm) donnait une résonance à $3{,}728$~GHz et
+$S_{11}=-20{,}197$~dB ; le run final ($L=21{,}16$~mm) donne
+$3{,}702$~GHz et $S_{11}=-22{,}373$~dB.
+
+\begin{table}[H]
+\centering
+\caption{Dimensions du patch à $3{,}7$~GHz. La graine analytique est calculée
+pour $h=0{,}762$~mm ; le run ADS 2017 a utilisé un diélectrique générique
+($h=0{,}635$~mm, 25~mil).}
+\label{tab:ads}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Graine analytique} & \textbf{Valeur finale ADS} & \textbf{Unité} \\
+\midrule
+Épaisseur $h$ & $0{,}762$ & $0{,}635$ & mm \\
+Largeur $W$ & $26{,}54$ & $26{,}54$ & mm \\
+Longueur $L$ & $21{,}00$ & $21{,}16$ & mm \\
+$\varepsilon_{\text{eff}}$ & $3{,}477$ & -- & -- \\
+Extension $\Delta L$ & $0{,}363$ & -- & mm \\
+Largeur de ligne $50~\Omega$ & $1{,}68$ & $1{,}68$ & mm \\
+Profondeur d'encoche $y$ & $7{,}40$ & $7{,}40$ & mm \\
+Largeur d'encoche & $2{,}28$ & $2{,}28$ & mm \\
+Plan de masse / substrat & $70\times70$ & $70\times70$ & mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig13_patch_layout.png}
+\caption{Layout du patch à alimentation par encoche (dimensions en mm) ;
+géométrie finale ADS ($L=21{,}16$~mm, $y=7{,}40$~mm), graine analytique
+$L=21{,}00$~mm. Le substrat ADS est un diélectrique générique
+($h=0{,}635$~mm), plus mince que la graine $h=0{,}762$~mm.}
+\label{fig:patch}
+\end{figure}
+
+\subsection{Recette du patch seul (GUI)}
+\label{sec:ads_patch}
+La procédure complète est fournie dans \texttt{ads/ADS\_RECIPE.md}. Le run du
+patch a été réalisé dans ADS 2017, en interface graphique, sans export CSV
+automatique. Le réseau trois éléments a suivi un flux séparé, en ligne de
+commande, décrit au \S\ref{sec:array_protocol} : il n'utilise pas cette
+recette GUI. En résumé :
+\begin{enumerate}
+  \item configurer d'abord la technologie de layout (sinon ADS affiche
+        \texttt{Layout technology is not setup}) ;
+  \item créer le substrat à la main avec un diélectrique générique
+        ($\varepsilon_r=3{,}66$, $h=0{,}635$~mm, cuivre $35$~µm ; valeur de
+        conception $\tan\delta=0{,}0037$, non relue sur la capture), la couche
+        \texttt{cond} et une \textbf{masse infinie} dans Momentum ;
+  \item dessiner deux polygones sur \texttt{cond} : le patch avec son encoche
+        et la ligne d'alimentation ; placer un seul port au bord inférieur de
+        la ligne, $50~\Omega$, calibration TML ;
+  \item lancer le balayage adaptatif de $3{,}0$ à $4{,}4$~GHz depuis le menu
+        \texttt{EM} (et non \texttt{Momentum}) ; lire $S_{11}$ sur la courbe
+        ajustée adaptativement (AFS), pas sur les points discrets ;
+  \item après le run, ouvrir le champ lointain dans
+        \texttt{Momentum Visualization} $\rightarrow$ onglet
+        \texttt{Far Fields} $\rightarrow$ \texttt{Antenna Parameters}, à
+        $3{,}70$~GHz, pour $D$, $G$, le rendement et la direction de crête ;
+  \item relever les valeurs et les captures ; les valeurs sont transcrites à
+        la main depuis l'interface ADS.
+\end{enumerate}
+
+\paragraph{Limite de Momentum.}
+Le solveur 2,5D suppose le substrat (et, dans la configuration standard, le plan
+de masse) infini latéralement. Le substrat de $70\times70$~mm du layout est une
+commodité de dessin, pas une frontière physique ; la masse est infinie dans
+Momentum. Le rayonnement arrière n'est donc pas représenté, ce qui surestime la
+directivité et le gain d'environ $1$~dB par rapport à un plan de masse fini.
+Cet écart est une \textbf{estimation}, pas un résultat de simulation. Une
+simulation 3D (EMPro, CST) avec un plan fini serait nécessaire pour quantifier
+cet effet.
+
+\subsection{Résultats du patch seul (GUI)}
+Les résultats du run final ($L=21{,}16$~mm, $h=0{,}635$~mm) sont les suivants :
+\begin{itemize}
+  \item résonance à $3{,}702$~GHz (critère $3{,}70\pm0{,}02$~GHz : atteint) ;
+  \item $S_{11}=-22{,}4$~dB (critère $<-15$~dB : atteint) ;
+  \item bande VSWR$<2$ d'environ $33$~MHz ($\approx0{,}9\,\%$), lue avec des
+        marqueurs manuels à $3{,}685$ et $3{,}720$~GHz, tous deux à
+        $\approx-9{,}3$ à $-9{,}4$~dB, donc juste au-dessus de la ligne
+        $-9{,}54$~dB ; la valeur vraie est légèrement inférieure à
+        $35$~MHz ;
+  \item directivité $6{,}69$~dBi à $3{,}70$~GHz ;
+  \item gain $4{,}70$~dBi (référence : puissance acceptée) à $3{,}70$~GHz ;
+  \item rendement de rayonnement $63{,}3\,\%$ ;
+  \item direction de crête $\theta=8^\circ$, $\varphi=270^\circ$, lobe unique
+        proche du broadside ;
+  \item puissance d'entrée $2{,}48\times10^{-3}$~W, puissance rayonnée
+        $1{,}57\times10^{-3}$~W.
+\end{itemize}
+
+Le rendement de $63{,}3\,\%$ est inférieur à l'ordre de grandeur indicatif de
+$70\,\%$, mais ce n'est pas un critère d'acceptation. Les pertes sont
+attribuées aux pertes diélectriques et ohmiques (conducteur). La directivité
+$6{,}69$~dBi reste dans l'ordre de grandeur $6$--$7$~dBi.
+
+La bande VSWR$<2$ de $33$~MHz est inférieure au seuil initial de $40$~MHz.
+Le seuil d'acceptation a été \textbf{révisé de $40$ à $30$~MHz après ce
+résultat}. La raison physique est l'épaisseur mince du substrat
+($h/\lambda\approx0{,}01$), qui donne une bande de l'ordre de $1\,\%$ selon
+les formules classiques. Ce seuil n'a pas été choisi avant la simulation.
+
+Les figures~\ref{fig:ads_s11} à~\ref{fig:ads_pattern2d} donnent les résultats
+principaux ; les figures~\ref{fig:ads_s11_initial} à~\ref{fig:ads_antenna_params}
+donnent les captures complémentaires (S11 initial, layout, substrat et
+paramètres d'antenne).
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.95]{fig_ads_s11.png}
+\caption{Paramètre $S_{11}$ (magnitude et phase) sous ADS 2017 après
+ajustement de $L$ à $21{,}16$~mm. La courbe est la courbe ajustée
+adaptativement (AFS) avec les points discrets ; le marqueur m1 est à
+$3{,}702$~GHz / $-22{,}373$~dB.}
+\label{fig:ads_s11}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.55]{fig_ads_pattern_3d.png}
+\caption{Diagramme de rayonnement 3D à $3{,}70$~GHz (champ E, échelle dBi).}
+\label{fig:ads_pattern3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.95]{fig_ads_pattern_2d.png}
+\caption{Coupes $\varphi=0^\circ$ (gauche) et $\varphi=90^\circ$ (droite) du
+diagramme de rayonnement à $3{,}70$~GHz (vues 3D avec trait de coupe).}
+\label{fig:ads_pattern2d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.95]{fig_ads_s11_initial.png}
+\caption{Paramètre $S_{11}$ initial sous ADS 2017 ($L=21{,}00$~mm), avec le
+marqueur m1 à $3{,}728$~GHz / $-20{,}197$~dB. Cette capture documente le point
+de départ avant l'ajustement de $L$ à $21{,}16$~mm.}
+\label{fig:ads_s11_initial}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.45]{fig_ads_layout.png}
+\caption{Capture du layout ADS 2017 : deux polygones sur la couche
+\texttt{cond} (patch avec encoche et ligne d'alimentation) et un port TML
+$50~\Omega$ au bord inférieur de la ligne.}
+\label{fig:ads_layout}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.80]{fig_ads_substrate.png}
+\caption{Capture du substrat ADS 2017 : diélectrique générique
+\texttt{Dielectric\_1} ($\varepsilon_r=3{,}66$), $h=0{,}635$~mm (25~mil),
+cuivre $35$~µm, couche \texttt{cond}. La capture ne montre pas $\tan\delta$.
+Le nom affiché n'est pas celui d'un RO4350B.}
+\label{fig:ads_substrate}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\adsfigure[0.45]{fig_ads_antenna_params.png}
+\caption{Capture des paramètres d'antenne sous ADS 2017 à $3{,}70$~GHz :
+directivité $6{,}69$~dBi, gain $4{,}70$~dBi (réf. acceptée), rendement $63{,}3\,\%$,
+direction de crête $\theta=8^\circ$, $\varphi=270^\circ$.}
+\label{fig:ads_antenna_params}
+\end{figure}
+
+\subsection{Critères d'acceptation et résultats}
+\begin{table}[H]
+\centering
+\caption{Résultats de la validation ADS 2017 et critères d'acceptation.}
+\label{tab:ads_criteria}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+\textbf{Critère} & \textbf{Seuil} & \textbf{Résultat ADS} & \textbf{Statut} \\
+\midrule
+Résonance & $3{,}70\pm0{,}02$~GHz & $3{,}702$~GHz & atteint \\
+Adaptation & $S_{11}<-15$~dB & $-22{,}4$~dB & atteint \\
+Bande VSWR$<2$ & $\ge 30$~MHz (seuil révisé) & $\approx33$~MHz ($\approx0{,}9\,\%$) & atteint \\
+Directivité & indicatif $6$--$7$~dBi & $6{,}69$~dBi & conforme \\
+Gain (réf. acceptée) & $G_{\text{él}}=5\pm1{,}5$~dBi & $4{,}70$~dBi & atteint \\
+Rendement & indicatif $>70\,\%$ & $63{,}3\,\%$ & indicatif \\
+Diagramme & broadside, lobe unique & $\theta=8^\circ$, $\varphi=270^\circ$ & conforme \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le rendement de $63{,}3\,\%$ est indicatif, pas un critère. La directivité
+$6{,}69$~dBi est dans l'ordre de grandeur $6$--$7$~dBi. Le seuil de bande a
+été révisé de $40$ à $30$~MHz après le résultat (voir la discussion ci-dessus).
+
+\paragraph{Ce que le gain ADS démontre.}
+Le critère qui relie ADS au reste du rapport est le gain :
+l'optimisation suppose $G_{\text{él}}=5$~dBi (A11). ADS donne $4{,}70$~dBi
+(référence : puissance acceptée), soit $0{,}3$~dB sous cette hypothèse. Le
+résultat est donc cohérent avec $G_{\text{él}}\approx5$~dBi. La masse infinie de Momentum ne peut que
+surestimer le gain ; l'écart d'environ $1$~dB est une estimation, pas un
+résultat. Avec un plan de masse fini, $G_{\text{él}}$ pourrait être plus proche
+de $4$~dBi. Pour que le test puisse réellement échouer, on retient la
+tolérance d'état $G_{\text{él}}=5\pm1{,}5$~dBi : $4{,}70$~dBi est à
+l'intérieur, mais une valeur hors de cet intervalle invaliderait l'hypothèse.
+
+\subsection{Validation du réseau trois éléments (headless)}
+\label{sec:array_protocol}
+
+Le patch unique valide $G_{\text{él}}$ et l'adaptation d'un élément, mais ni le
+gain total $G_t=G_{\text{él}}N$, ni le couplage mutuel. Pour tester ces deux
+effets, un réseau de trois patchs identiques a été simulé sous ADS 2017
+(Momentum, MomEngine 12.60.405) le 6 décembre 2026. Contrairement au patch
+seul, ce run a été lancé en ligne de commande (\texttt{adsMomWrapper}), sans
+interface graphique. Les valeurs sont calculées à partir des exports CITI
+(\texttt{array3.citi}), Touchstone (\texttt{array\_3p7GHz.s3p}),
+\texttt{proj.ant} et \texttt{proj.fff}. \textbf{Il n'existe pas de capture
+d'écran pour ce run} : les figures~\ref{fig:array_layout} et
+\ref{fig:array_smatrix} à~\ref{fig:array_substrate} sont des
+\textbf{reconstructions à partir des exports ADS}, jamais des captures ; la
+figure~\ref{fig:array_factor} reste une prédiction Python. Le journal, les
+exports et les scripts d'analyse sont dans \texttt{results/ads/}.
+
+\paragraph{Géométrie.}
+Les trois éléments sont des copies du patch validé ($L=21{,}16$~mm,
+$W=26{,}54$~mm, encoche $2{,}28$~mm, $y=7{,}40$~mm), alignés dans le plan~H
+le long de $W$, sur un substrat de $130\times70$~mm. L'espacement est
+$d=\lambda/2=40{,}512$~mm, soit des centres à $x=24{,}488$, $65{,}000$ et
+$105{,}512$~mm. Chaque ligne d'alimentation $50~\Omega$ ($1{,}68$~mm) se
+termine par un port TML au bord $y=0$ ; l'ordre des ports est
+\textbf{P1 à gauche, P2 au centre, P3 à droite}. La
+figure~\ref{fig:array_layout} donne l'implantation telle qu'elle a été
+construite ; le contour de $130\times70$~mm est un dessin, le substrat et la
+masse Momentum étant infinis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_ads_array_layout.png}
+\caption{Implantation du réseau trois éléments dans le plan~H
+($d=\lambda/2=40{,}51$~mm), reconstruite à partir des coordonnées du projet
+ADS \texttt{proj\_a} (run headless).}
+\label{fig:array_layout}
+\end{figure}
+
+\paragraph{Paramètre actif.}
+Pour une excitation incidente $a_j$ au port $j$, le coefficient de réflexion
+actif vu par l'élément $i$ est
+\begin{equation}
+  \Gamma_{\text{act},i}=\sum_{j=1}^{3}S_{ij}\,a_j .
+  \label{eq:active_s11}
+\end{equation}
+À excitation égale, phase nulle, il se réduit aux sommes complexes de lignes
+\begin{align}
+  S_{\text{act},1} &= S_{11}+S_{12}+S_{13}, \nonumber\\
+  S_{\text{act},2} &= S_{22}+S_{21}+S_{23}, \\
+  S_{\text{act},3} &= S_{33}+S_{31}+S_{32}. \nonumber
+\end{align}
+Ces sommes ont été calculées \emph{en complexe} à partir de la matrice exportée,
+ce qui est mathématiquement équivalent à l'expression Data Display ; elles ne
+sont pas reconstruites à partir de modules en dB. La pondération de ports est
+disponible dans \texttt{proj.vpl} (trois ports à $1$~V, $0^\circ$,
+$50~\Omega$), donc le gain de réseau est un résultat ADS direct et le repli par
+diagrammes embarqués n'a pas été utilisé. Le couplage peut décaler la résonance
+de chaque élément : la lecture porte sur toute la bande $3{,}67$--$3{,}73$~GHz,
+pas seulement sur $3{,}70$~GHz.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{fig22_array_factor_prediction.png}
+\caption{Facteur de réseau prévu pour trois éléments à $d=\lambda/2$
+(HPBW $\approx36{,}1^\circ$ pour le facteur seul). \textbf{Prédiction Python},
+pas une simulation électromagnétique. Le HPBW mesuré sous ADS est
+$32{,}24^\circ$ (figure~\ref{fig:array_pattern2d}) ; l'écart est discuté
+ci-dessous.}
+\label{fig:array_factor}
+\end{figure}
+
+\paragraph{Critères pré-enregistrés et résultats.}
+Les seuils du tableau~\ref{tab:array_criteria} ont été fixés avant le run. Ils
+n'ont pas été modifiés après coup. Les critères C1 et C2 encadrent le gain par
+deux références : l'élément mesuré sous ADS ($4{,}70$~dBi) et l'hypothèse
+d'optimisation ($5$~dBi, A11). C6 est indicatif, car la directivité du réseau
+dépend du plan de masse infini de Momentum.
+
+\begin{table}[H]
+\centering
+\caption{Critères pré-enregistrés du réseau trois éléments et résultats du run
+headless. Les seuils n'ont pas été modifiés après le run.}
+\label{tab:array_criteria}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{4.2cm}cc>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Critère} & \textbf{Seuil} & \textbf{Résultat} & \textbf{Statut} \\
+\midrule
+C1 & Gain réseau, réf. élément mesuré & $9{,}47\pm1{,}0$~dBi & $8{,}50$ acc. ; $8{,}33$ inc. & marginal (acc.) ; échec (inc.) \\
+C2 & Gain réseau, réf. hypothèse A11 & $9{,}77\pm1{,}5$~dBi & $8{,}50$ acc. ; $8{,}33$ inc. & passe, marge faible \\
+C3 & $|S_{\text{act},i}|$, $3{,}67$--$3{,}73$~GHz & $\le-10$~dB & pire $-5{,}53$~dB à $3{,}670$~GHz (P1) & échec \\
+C4 & Couplage à $3{,}70$~GHz & $\le-15$~dB & $-18{,}92$ / $-28{,}51$ / $-18{,}91$~dB & passe \\
+C5 & HPBW dans le plan du réseau & $34^\circ\pm6^\circ$ & $32{,}24^\circ$ & passe \\
+C6 & Directivité du réseau & $11{,}5\pm1{,}0$~dBi & $10{,}06$~dBi & échec (indicatif) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Valeurs mesurées du réseau à $3{,}70$~GHz, calculées à partir des
+exports ADS (\texttt{array3.citi}, \texttt{proj.ant}, \texttt{proj.fff}).}
+\label{tab:array_measured}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Grandeur} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+$S_{11}$ / $S_{22}$ / $S_{33}$ passifs & $-21{,}85$ / $-22{,}98$ / $-21{,}86$ & dB \\
+Bande passive VSWR$<2$ & $3{,}6858$--$3{,}7195$ ($33{,}66$~MHz) & GHz \\
+$|S_{21}|$ / $|S_{31}|$ / $|S_{32}|$ & $-18{,}92$ / $-28{,}51$ / $-18{,}91$ & dB \\
+$S_{\text{act},1}$ / $S_{\text{act},2}$ / $S_{\text{act},3}$ & $-16{,}96$ / $-11{,}18$ / $-16{,}69$ & dB \\
+Bandes actives VSWR$<2$ & $34{,}19$ / $28{,}07$ / $33{,}68$ & MHz \\
+Directivité $D$ & $10{,}06$ & dBi \\
+Gain $G$ (réf. acceptée) & $8{,}50$ & dBi \\
+Gain (réf. incidente) & $8{,}33$ & dBi \\
+Rendement $\eta$ & $69{,}93$ & \% \\
+HPBW ($\varphi=0^\circ$) & $32{,}24$ & deg \\
+Direction de crête & $\theta=8{,}48^\circ$, $\varphi=270^\circ$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_ads_array_smatrix.png}
+\caption{Matrice $S$ $3\times3$ exportée par ADS 2017 (courbe AFS adaptative
+$3{,}0$--$4{,}4$~GHz) : réflexions passives et couplages. La ligne pointillée
+horizontale marque le seuil C4 ($-15$~dB).}
+\label{fig:array_smatrix}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_ads_array_active_s11.png}
+\caption{$S_{11}$ actif complexe des trois éléments (somme de ligne de la
+matrice $S$, excitation égale $0^\circ$), avec la fenêtre C3
+$3{,}67$--$3{,}73$~GHz et le seuil $-10$~dB.}
+\label{fig:array_active_s11}
+\end{figure}
+
+\paragraph{Analyse de C1 et C2.}
+C1 n'est pas une confirmation : avec le gain réf. puissance acceptée,
+$8{,}50$~dBi passe la borne basse $8{,}47$~dBi de seulement $0{,}03$~dB ;
+avec le gain réf. puissance incidente, $8{,}33$~dBi \emph{échoue} de
+$0{,}14$~dB. Ces deux marges sont inférieures à l'incertitude de maillage
+(environ $0{,}5$~dB) et à l'effet de la masse infinie (environ $1$~dB). C1
+doit donc être lu comme un \textbf{passage marginal}, pas comme une validation
+robuste. C2 passe avec une marge tout aussi faible ($0{,}23$~dB en accepté,
+$0{,}06$~dB en incident). La référence pertinente pour l'optimiseur est la
+puissance incidente, puisque $P_t$ y est la puissance délivrée au réseau :
+$G_{\text{él,eff}}=8{,}33-10\log_{10}3=3{,}56$~dBi. L'idéal
+$G_t=G_{\text{él}}N=9{,}47$~dBi n'est donc pas atteint ; le réseau est environ
+$1$~dB sous l'idéal.
+
+\paragraph{C3 : échec pré-enregistré, analyse post-hoc.}
+C3 échoue au sens pré-enregistré : le pire $|S_{\text{act},i}|$ sur
+$3{,}67$--$3{,}73$~GHz vaut $-5{,}53$~dB à $3{,}670$~GHz (P1). Le critère
+n'est pas modifié. Une analyse \emph{post-hoc}, clairement séparée, montre
+cependant que cet échec est dominé par la bande étroite de l'élément, pas par
+le couplage :
+\begin{itemize}
+  \item la bande passive VSWR$<2$ de l'élément seul est
+        $3{,}6858$--$3{,}7195$~GHz, soit $33{,}66$~MHz, alors que la fenêtre
+        C3 fait $60$~MHz ; même le patch isolé, sans couplage, échouerait
+        $\le-10$~dB aux deux bords ;
+  \item à $3{,}70$~GHz, les trois valeurs actives sont
+        $-16{,}96$ / $-11{,}18$ / $-16{,}69$~dB, toutes $\le-10$~dB ;
+  \item les bandes actives VSWR$<2$ valent $34{,}19$ / $28{,}07$ /
+        $33{,}68$~MHz, proches de la bande passive $33{,}66$~MHz ;
+  \item le vrai effet du couplage est la dégradation du centre : $S_{22}$
+        passe de $-22{,}98$~dB (passif) à $-11{,}18$~dB (actif). Les deux
+        couplages $S_{21}$ et $S_{23}$ valent environ
+        $0{,}113\angle57^\circ$ et s'ajoutent en phase
+        ($0{,}226\angle56{,}6^\circ$) ; avec
+        $S_{22}=0{,}071\angle4{,}5^\circ$, la somme totale donne
+        $0{,}276\angle45{,}0^\circ$, soit $-11{,}18$~dB.
+\end{itemize}
+L'échec de C3 ne dit donc presque rien sur le couplage ; il mesure la largeur
+de bande de l'élément. La vraie signature du couplage est la dégradation du
+$S_{11}$ actif central, compensée en partie par le gain de réseau.
+
+\paragraph{C6, directivité et HPBW.}
+C6 échoue : $D=10{,}06$~dBi contre $11{,}46$~dBi attendus pour
+$D_{\text{él}}+10\log_{10}3$ (critère $11{,}5\pm1{,}0$~dBi), soit $-1{,}40$~dB. Le gain suit la même tendance
+($8{,}50$ contre $9{,}47$~dBi, $-0{,}97$~dB), tandis que le rendement monte à
+$69{,}93\,\%$ contre $63{,}3\,\%$ pour le patch seul ($+0{,}43$~dB) et compense
+une partie du déficit. L'égalité idéale $D_{\text{él}}+10\log_{10}N$ ne tient
+pas exactement avec le couplage mutuel. Le HPBW mesuré ($32{,}24^\circ$) est
+plus étroit que le facteur de réseau seul ($36{,}1^\circ$), alors que $D$ est
+$1{,}4$~dB sous l'idéal : ce n'est pas contradictoire, car $D$ intègre les deux
+plans, le diagramme de l'élément et les lobes secondaires visibles à
+$\pm60^\circ$ sur la coupe $\varphi=0^\circ/180^\circ$
+(figure~\ref{fig:array_pattern2d}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_ads_array_pattern_2d_phi0.png}
+\caption{Coupe $\varphi=0^\circ/180^\circ$ du diagramme à $3{,}70$~GHz
+(plan contenant l'axe du réseau), avec le HPBW de $32{,}24^\circ$ et les lobes
+secondaires.}
+\label{fig:array_pattern2d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_ads_array_pattern_3d.png}
+\caption{Diagramme 3D à $3{,}70$~GHz, hémisphère supérieur, échelle de
+directivité (maximum $10{,}06$~dBi).}
+\label{fig:array_pattern3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_ads_array_antenna_params.png}
+\caption{Paramètres d'antenne du réseau à $3{,}70$~GHz, reconstruits à partir
+de \texttt{proj.ant} : directivité, gain réf. acceptée, rendement, direction de
+crête, puissance rayonnée.}
+\label{fig:array_antenna_params}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_ads_array_substrate_tand.png}
+\caption{Définition du substrat reconstruite à partir de \texttt{proj.ltd} :
+diélectrique générique $\varepsilon_r=3{,}66$, $\tan\delta=0{,}0037$,
+$h=0{,}635$~mm, cuivre $35$~µm, masse parfaite infinie, sommet ouvert.}
+\label{fig:array_substrate}
+\end{figure}
+
+\paragraph{Limites du run réseau.}
+Le run est headless : il n'y a aucune capture GUI, et les figures ci-dessus
+sont des reconstructions. Le maillage est le maillage par défaut (891
+inconnues), sans étude de convergence ; le substrat et la masse sont infinis,
+ce qui surestime $D$ et $G$ d'environ $1$~dB. La matrice Touchstone a été
+régénérée depuis l'export CITI en ordre row-major standard (elle est
+réciproque à la précision machine) ; le $S_{11}$ actif est calculé depuis cette
+matrice, pas lu dans Data Display. Enfin, une correction d'association des
+pins P2/P3 a été nécessaire ; elle ne change ni les coordonnées ni les ports,
+et la réciprocité ainsi que le niveau de couplage attendu confirment l'ordre
+P1--P2--P3. Ces limites n'autorisent pas à présenter C1 comme une validation
+robuste : le résultat défendable est « environ $1$~dB sous l'idéal
+$G_{\text{él}}N$ », avec C3 et C6 non atteints.
+
+%  8. DISCUSSION ET LIMITES
+% =====================================================================
+\section{Discussion et limites}
+\label{sec:limites}
+
+\subsection{Invariance \texorpdfstring{$4\pi/\lambda^2$}{4 pi sur lambda au carre}}
+Le résultat le plus important, dans la géométrie colocalisée (A2), est
+l'équation~\eqref{eq:invariance} : à
+puissance reçue fixée, le SAR est fixé. Le gain du réseau ne réduit pas le SAR ;
+il réduit la puissance \emph{nécessaire} pour atteindre un débit donné, donc
+l'EIRP. La réduction de $86{,}5\,\%$ est donc une réduction d'EIRP, pas un
+effet de formation de faisceau. Cette distinction doit être explicitée dans
+toute communication du résultat. Le gain $4{,}70$~dBi (réf. acceptée) mesuré sous ADS
+ne remet pas en cause cette conclusion : la réduction de $86{,}5\,\%$ dépend de
+l'EIRP, pas de $G_{\text{él}}$. $G_{\text{él}}$ n'intervient que dans les
+termes de puissance, d'énergie et de coût de $J$.
+
+\subsection{Scénario terminal et moyennage}
+La limite de $2$~W/kg est une moyenne sur $10$~g. Le SAR ponctuel du terminal
+($2{,}65$~W/kg) dépasse cette valeur, mais le proxy 10~g ($0{,}52$~W/kg) ne la
+dépasse pas : la valeur ponctuelle n'est donc pas, à elle seule, une violation
+réglementaire. Le verdict dépend de la méthode de moyennage. Le proxy 1D n'est pas conforme à la norme IEEE/IEC 62704 ; une
+validation par un solveur 3D (Sim4Life, CST) serait nécessaire pour trancher.
+
+\subsection{Contraintes non actives}
+Les contraintes thermique et membranaire sont respectées avec une marge de
+plusieurs ordres de grandeur. Cela signifie que, dans ce modèle, l'exposition est limitée par le
+SAR (ou par la QoS), pas par la température ni par la membrane. La marge de
+$3$~dB sur le débit n'est pas une contrainte codée séparément : le plancher est
+$R_{b,\min}=100$~Mbit/s, la marge correspond à $119{,}5$~Mbit/s, et l'optimum
+atteint $141{,}7$~Mbit/s ; elle est donc satisfaite \emph{a posteriori}, mais
+elle n'est pas imposée par le solveur. Ce résultat
+est cohérent avec la littérature à $3{,}7$~GHz, mais il dépend des paramètres
+thermiques (A6), qui sont des valeurs de la littérature non validées
+expérimentalement.
+
+\subsection{Taille optimale et poids}
+$N^\ast$ varie de $1$ à $16$ sur la carte de sensibilité. L'optimum est plat
+en $N$ : la différence entre $N=3$ et $N=4$ n'est que de $0{,}0017$ en $J$.
+$N^\ast$ est donc une \emph{décision de politique} (poids énergie/coût), pas
+une constante physique. Le rapport doit présenter la carte, pas seulement
+$N^\ast=3$.
+
+\subsection{Modèle 1D et incidence normale}
+Le modèle de tête est plan, 1D et en incidence normale. Il néglige la
+courbure, les hétérogénéités latérales et l'incidence oblique. Le SAR est donc
+une estimation, pas une valeur de référence normative. Une extension 3D
+(Sim4Life) serait nécessaire pour une validation réglementaire.
+
+\subsection{Validation ADS : résultats et limites}
+ADS valide l'antenne RF, pas le SAR ni la biologie. Le patch seul donne un gain
+de $4{,}70$~dBi (référence : puissance acceptée), un rendement de
+$63{,}3\,\%$ et une longueur finale $L=21{,}16$~mm. Le plan de masse infini de
+Momentum surestime le gain d'environ $1$~dB ; cet écart est une estimation, pas
+un résultat. La comparaison pertinente pour l'élément reste
+$G_{\text{él}}=5\pm1{,}5$~dBi (A11).
+
+Le réseau trois éléments a également été simulé sous ADS 2017, en mode
+headless. Son gain est $8{,}50$~dBi en référence puissance acceptée, soit
+$8{,}33$~dBi en référence puissance incidente, d'où
+$G_{\text{él,eff}}=3{,}56$~dBi. L'idéal $G_t=G_{\text{él}}N=9{,}47$~dBi n'est
+donc pas confirmé : le réseau est environ $1$~dB sous l'idéal. C1 n'est qu'un
+passage marginal ($0{,}03$~dB en accepté, échec de $0{,}14$~dB en incident) et
+C2 passe avec une marge faible ($0{,}06$~à $0{,}23$~dB). C4 et C5 passent
+(couplage $\le-18{,}9$~dB, HPBW $32{,}24^\circ$), mais C3 et C6 échouent
+($S_{11}$ actif pire $-5{,}53$~dB, directivité $10{,}06$~dBi contre
+$11{,}46$~dBi attendus).
+
+L'échec de C3 mérite d'être lu correctement. La fenêtre pré-enregistrée
+$3{,}67$--$3{,}73$~GHz fait $60$~MHz, alors que la bande passive de l'élément
+seul ne fait que $33{,}66$~MHz : même un patch isolé échouerait $\le-10$~dB aux
+bords. À $3{,}70$~GHz, les trois $S_{11}$ actifs valent
+$-16{,}96$ / $-11{,}18$ / $-16{,}69$~dB, tous conformes, et les bandes actives
+($34{,}19$ / $28{,}07$ / $33{,}68$~MHz) restent proches de la bande passive.
+Le vrai effet du couplage est la dégradation du centre, de $-22{,}98$~dB
+(passif) à $-11{,}18$~dB (actif), parce que $S_{21}$ et $S_{23}$ s'ajoutent en
+phase. L'échec de C3 est donc dominé par la bande étroite de l'élément, pas par
+le couplage ; le critère est conservé tel quel, avec une analyse post-hoc
+explicite au \S\ref{sec:array_protocol}.
+
+Le run réseau est headless : il n'existe aucune capture GUI, et toutes les
+figures issues du run sont des reconstructions à partir des exports ADS ; la
+figure~\ref{fig:array_factor} est une prédiction Python. Le maillage est le
+maillage par défaut (891 inconnues), sans étude de convergence ; le substrat et
+la masse sont infinis, ce qui surestime $D$ et $G$ d'environ $1$~dB. Le
+$S_{11}$ actif est calculé depuis la matrice exportée, pas lu dans Data
+Display. Une correction d'association des pins P2/P3 a été nécessaire, sans
+changement de coordonnées ni de ports. Ces limites interdisent de présenter C1
+comme une validation robuste : le résultat défendable est « environ $1$~dB sous
+l'idéal $G_{\text{él}}N$ », avec C3 et C6 non atteints.
+
+Le substrat ADS est un diélectrique générique ($\varepsilon_r=3{,}66$,
+$h=0{,}635$~mm, 25~mil), plus mince que le substrat A9 ($h=0{,}762$~mm)
+utilisé pour la graine analytique ; 25~mil n'est pas une épaisseur standard de
+RO4350B. Le $\tan\delta=0{,}0037$ a été relu dans \texttt{proj.ltd} pour le run
+réseau, mais la capture GUI du patch ne l'affiche pas. Les résultats ADS
+valident donc l'antenne telle que simulée, pas exactement la graine A9.
+
+Les limites de la validation du patch sont les suivantes : les valeurs de champ
+lointain ont été lues à une seule fréquence ($3{,}70$~GHz) ; il n'y a pas de
+validation 3D à plan de masse fini ; la bande VSWR$<2$ a été lue avec des
+marqueurs manuels ; les valeurs ont été transcrites à la main depuis
+l'interface ADS 2017, sans export CSV. Pour le réseau, les valeurs sont
+calculées depuis les exports, mais le run reste headless et sans étude de
+convergence. Aucun résultat n'est vérifié par une mesure. La réduction de SAR
+de $86{,}5\,\%$ ne dépend pas de $G_{\text{él}}$ : elle est une conséquence de
+l'EIRP.
+
+\paragraph{Sensibilité à $G_{\text{él}}$.}
+Le gain élémentaire n'est pas critique pour $N^\ast$ : $5$, $4{,}70$,
+$4{,}00$ et $3{,}56$~dBi donnent tous $N^\ast=3$. À $3{,}0$~dBi, $N^\ast$
+passe à $4$, ce qui confirme que l'optimum est plat. En revanche, $P_t^\ast$
+augmente quand $G_{\text{él}}$ diminue, car il faut plus de puissance pour
+atteindre le même EIRP. Le tableau~\ref{tab:gain_sensitivity} donne les
+résultats, y compris le SAR.
+
+\begin{table}[H]
+\centering
+\caption{Sensibilité de l'optimum au gain élémentaire $G_{\text{él}}$. Le cas
+$5$~dBi est le défaut ; $4{,}70$~dBi est le gain du patch seul ; $4$~dBi est
+le proxy à environ $1$~dB sous l'idéal ; $3{,}56$~dBi est le gain effectif du
+réseau en référence incidente ; $3{,}0$~dBi est une borne basse avec plan de
+masse fini.}
+\label{tab:gain_sensitivity}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$G_{\text{él}}$ (dBi) & $N^\ast$ & $P_t^\ast$ (W) & EIRP (W) & SAR (W/kg) \\
+\midrule
+$5$ (défaut) & 3 & $8{,}98$ & $85{,}19$ & $1{,}81\times10^{-4}$ \\
+$4{,}70$ (patch ADS) & 3 & $9{,}328$ & $82{,}59$ & $1{,}75\times10^{-4}$ \\
+$4{,}00$ (proxy) & 3 & $10{,}146$ & $76{,}46$ & $1{,}62\times10^{-4}$ \\
+$3{,}56$ (réseau, incident) & 3 & $10{,}661$ & $72{,}59$ & $1{,}54\times10^{-4}$ \\
+$3{,}00$ (plan fini) & 4 & $9{,}854$ & $78{,}65$ & $1{,}67\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$P_t^\ast$ augmente de $8{,}98$ à $10{,}661$~W entre $5$ et $3{,}56$~dBi,
+tandis que l'EIRP diminue de $85{,}19$ à $72{,}59$~W ; à $3{,}0$~dBi, le
+passage à $N^\ast=4$ remonte l'EIRP à $78{,}65$~W. Le SAR reste inférieur à
+$2\times10^{-4}$~W/kg dans tous les cas, très en dessous de la limite de
+$2$~W/kg : la réduction de SAR est une conséquence de l'EIRP, pas de
+$G_{\text{él}}$.
+
+\subsection{Absence de validation expérimentale}
+Aucune mesure n'a été réalisée. Les résultats sont des prédictions du modèle,
+validées par des tests analytiques et par la cohérence PSO/GA/balayage
+exhaustif, mais pas par l'expérience. C'est la principale menace à la validité
+externe.
+
+% =====================================================================
+%  9. CONCLUSION
+% =====================================================================
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Ce travail a construit un outil complet d'aide à la décision pour l'exposition
+électromagnétique à $3{,}7$~GHz. Le modèle physique reproduit exactement les
+valeurs de référence du cahier des charges, et l'optimisation PSO/GA,
+indépendamment confirmée par un balayage exhaustif, trouve un compromis
+$N^\ast=3$, $P_t^\ast=8{,}98$~W, EIRP $=85{,}2$~W, avec un SAR réduit de
+$86{,}5\,\%$ et un débit de $141{,}7$~Mbit/s. La validation ADS 2017 du patch
+donne une résonance à $3{,}702$~GHz, un $S_{11}$ de $-22{,}4$~dB, une bande
+VSWR$<2$ d'environ $33$~MHz, un gain de $4{,}70$~dBi (réf. acceptée) et un
+rendement de $63{,}3\,\%$. Le réseau trois éléments donne $8{,}50$~dBi
+(réf. acceptée), soit $8{,}33$~dBi (réf. incidente) et
+$G_{\text{él,eff}}=3{,}56$~dBi : $G_t=G_{\text{él}}N$ n'est donc pas confirmé
+robustement, avec environ $1$~dB sous l'idéal. Le couplage reste
+$\le-18{,}9$~dB et le $S_{11}$ actif $\le-11{,}18$~dB à $3{,}70$~GHz ; C3
+échoue au sens pré-enregistré, mais l'analyse post-hoc montre que la fenêtre
+dépasse la bande de l'élément, et C6 échoue ($10{,}06$~dBi contre
+$11{,}46$~dBi attendus).
+
+Le résultat central est négatif pour le beamforming : dans la géométrie
+colocalisée, $S/P_r=4\pi/\lambda^2$, donc le gain du réseau ne peut pas réduire
+le SAR. La réduction vient de la baisse d'EIRP. Les contraintes thermique et
+membranaire ne sont jamais actives. Le scénario terminal est le seul cas
+limite, et son verdict dépend du moyennage.
+
+Les perspectives sont claires : (i) séparer la tête de l'équipement servi pour
+rendre le pointage utile ; (ii) passer à un modèle 3D et à l'incidence oblique ;
+(iii) valider le SAR par un solveur 3D et, si possible, par la mesure ;
+(iv) étendre l'outil aux bandes millimétriques 6G ; (v) intégrer un modèle de
+réseau multi-cellules pour l'interférence.
+
+
+% =====================================================================
+%  ANNEXE A -- REGISTRE DES HYPOTHESES
+% =====================================================================
+\clearpage
+\appendix
+\section{Registre des hypothèses}
+Le registre complet, avec les valeurs par défaut, est dans
+\texttt{ASSUMPTIONS.md}. Le tableau~\ref{tab:hypotheses} en donne la synthèse.
+Les points à confirmer avec l'encadrant sont : (i) la source des paramètres
+thermiques (A6) ; (ii) la méthode de moyennage du SAR (A8) ; (iii) le rôle du
+scénario terminal (A3) ; (iv) le substrat ADS (A9) : le run ADS 2017 a utilisé
+$h=0{,}635$~mm (25~mil), plus mince que le $0{,}762$~mm de A9 ; confirmer
+l'impact de cet écart et les tolérances de fabrication ; (v) la tolérance
+d'état $G_{\text{él}}=5\pm1{,}5$~dBi pour le test ADS.
+
+% =====================================================================
+%  ANNEXE B -- STRUCTURE DU CODE
+% =====================================================================
+\section{Structure du code et reproductibilité}
+Le projet est dans \texttt{RF\_Exposure\_Optimization/}. La structure est :
+\begin{verbatim}
+config/       parameters.py, materials.py
+models/       propagation.py, antenna_array.py, head_model.py,
+              sar.py, thermal.py, membrane.py, communication.py,
+              energy_cost.py
+optimization/ objective.py, constraints.py, pso.py,
+              genetic_algorithm.py
+experiments/  common.py, baseline.py, bio_comm.py,
+              optimize.py, sensitivity.py, gain_sensitivity.py
+ads/          design.py, array_design.py, array_validation.py,
+              ADS_RECIPE.md
+validation/   test_m1.py, test_m2.py, test_m3.py,
+              test_array_design.py, test_array_validation.py
+results/      figures/python/, figures/ads/, csv/, ads/, configurations/
+main.py       CLI
+\end{verbatim}
+
+Les commandes de reproduction sont :
+\begin{verbatim}
+cd RF_Exposure_Optimization
+python main.py baseline
+python main.py bio
+python main.py optimize
+python main.py sensitivity
+python main.py gain
+python main.py ads
+python main.py array
+python -m pytest validation -q
+\end{verbatim}
+
+Les sorties numériques sont dans \texttt{results/csv/} et les figures dans
+\texttt{results/figures/python/}. Les captures GUI du patch et les
+reconstructions du réseau sont dans \texttt{results/figures/ads/}
+(figures~\ref{fig:ads_s11} à~\ref{fig:ads_antenna_params} pour le patch,
+figures~\ref{fig:array_layout} et~\ref{fig:array_smatrix}
+à~\ref{fig:array_substrate} pour le réseau ; la figure~\ref{fig:array_factor}
+est une prédiction Python) ;
+les valeurs transcrites à la main depuis l'interface ADS sont dans
+\texttt{results/csv/ads\_results.csv} ; les exports du réseau et le journal du
+run headless sont dans \texttt{results/ads/} ; la sensibilité à
+$G_{\text{él}}$ est dans \texttt{results/csv/m6\_gain\_sensitivity.csv} et
+l'évaluation C1--C6 dans \texttt{results/csv/m8\_array\_validation.csv}.
+
+% =====================================================================
+%  ANNEXE C -- TABLEAUX DE RESULTATS
+% =====================================================================
+\section{Tableaux de résultats}
+Les tableaux~\ref{tab:reference} et~\ref{tab:exposition} donnent les valeurs
+de référence et d'exposition. Le tableau~\ref{tab:optim} donne la comparaison
+avant/après. Le tableau~\ref{tab:gain_sensitivity} donne la sensibilité au gain
+élémentaire. Le tableau~\ref{tab:sensitivity} donne la sensibilité au poids de
+débit.
+
+\begin{table}[H]
+\centering
+\caption{Sensibilité au poids de débit $w_5$ (poids par défaut sinon).}
+\label{tab:sensitivity}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$w_5$ & $N^\ast$ & $P_t^\ast$ (W) & $R_b$ (Mbit/s) & SAR/SAR$_0$ & $J^\ast$ \\
+\midrule
+$0{,}1$ & 2 & $3{,}105$ & $100{,}0$ & $0{,}0310$ & $-0{,}0100$ \\
+$0{,}2$ & 2 & $4{,}358$ & $109{,}6$ & $0{,}0436$ & $-0{,}0616$ \\
+$0{,}3$ & 2 & $6{,}573$ & $121{,}2$ & $0{,}0657$ & $-0{,}1197$ \\
+$0{,}4$ & 3 & $7{,}160$ & $135{,}2$ & $0{,}1074$ & $-0{,}1840$ \\
+$0{,}5$ & 3 & $8{,}974$ & $141{,}7$ & $0{,}1346$ & $-0{,}2535$ \\
+$0{,}6$ & 4 & $9{,}080$ & $150{,}3$ & $0{,}1816$ & $-0{,}3260$ \\
+$0{,}7$ & 4 & $10{,}628$ & $154{,}8$ & $0{,}2126$ & $-0{,}4025$ \\
+$0{,}8$ & 4 & $12{,}148$ & $158{,}6$ & $0{,}2430$ & $-0{,}4811$ \\
+$0{,}9$ & 4 & $13{,}669$ & $162{,}0$ & $0{,}2734$ & $-0{,}5615$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+%  REFERENCES
+% =====================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Références}
+\begin{thebibliography}{99}
+
+\bibitem{balanis}
+C.~A. Balanis, \emph{Antenna Theory: Analysis and Design}, 4th ed.,
+Wiley, 2016.
+
+\bibitem{gabriel}
+S.~Gabriel, R.~W. Lau, C.~Gabriel, ``The dielectric properties of biological
+tissues: II. Measurements in the frequency range 10~Hz to 20~GHz,''
+\emph{Phys. Med. Biol.}, vol.~41, pp.~2251--2269, 1996.
+
+\bibitem{pennes}
+H.~H. Pennes, ``Analysis of tissue and arterial blood temperatures in the
+resting human forearm,'' \emph{J. Appl. Physiol.}, vol.~1, pp.~93--122, 1948.
+
+\bibitem{ieee}
+IEEE Std 95.1-2019, \emph{IEEE Standard for Safety Levels with Respect to
+Human Exposure to Radio Frequency Electromagnetic Fields, 3~kHz to 300~GHz}.
+
+\bibitem{icnirp}
+ICNIRP, ``Guidelines for limiting exposure to electromagnetic fields
+(100~kHz to 300~GHz),'' \emph{Health Phys.}, vol.~118, no.~5, pp.~483--524,
+2020.
+
+\bibitem{shannon}
+C.~E. Shannon, ``A mathematical theory of communication,''
+\emph{Bell Syst. Tech. J.}, vol.~27, pp.~379--423, 1948.
+
+\bibitem{kennedy}
+J.~Kennedy and R.~Eberhart, ``Particle swarm optimization,''
+in \emph{Proc. IEEE ICNN}, 1995, pp.~1942--1948.
+
+\bibitem{holland}
+J.~H. Holland, \emph{Adaptation in Natural and Artificial Systems},
+Univ. of Michigan Press, 1975.
+
+\bibitem{itis}
+IT'IS Foundation, \emph{Tissue Properties Database}, v4.1, 2024.
+
+\bibitem{ads}
+Keysight Technologies, \emph{ADS Momentum User Guide}, 2024.
+
+\bibitem{ro4350b}
+Rogers Corporation, \emph{RO4350B Laminates Data Sheet}, 2023.
+
+\bibitem{sim4life}
+ZMT Zurich MedTech, \emph{Sim4Life Documentation}, 2024.
+
+\end{thebibliography}
+
+\end{document}

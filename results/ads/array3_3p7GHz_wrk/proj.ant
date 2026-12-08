@@ -1,0 +1,19 @@
+#Momentum: B.12.60.405 (*) built: Oct  6 2017 
+#Momentum Date and Time: Sun Dec  6 03:40:31 2026
+
+# Antenna Parameters name : proj.ant
+
+Excitation 1
+Frequency 3.7 GHz
+Maximum radiation intensity 0.00406162367
+Angle of U_max 8.4809868 270
+E_theta_max 1.749360797 ; E_phi_max 0.0032782976
+E_theta_max 1.714336836 0.3482993127
+E_phi_max 0.003271532181 -0.0002105049773
+Ex_max 0.003271532181 -0.0002105049773
+Ey_max -1.69559032 -0.3444906104
+Ez_max -0.2528324625 -0.05136760236
+Power radiated 1 0.005038564258
+Effective angle 1.240529568 steradians 36.62439104 degrees 
+Directivity 10.05602744 dB
+Gain 8.502364549 dB

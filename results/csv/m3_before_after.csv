@@ -1,0 +1,10 @@
+criterion,reference,optimal
+sar,1,0.134698096
+delta_t,1,0.134698096
+delta_vm,1,0.367012392
+energy,1,0.448993652
+rate,1,0.710753516
+cost,1,0.3
+objective,-0.03,-0.253537774
+sar_w_kg,0.00134176939,0.000180733781
+rate_bps,199343425,141684040

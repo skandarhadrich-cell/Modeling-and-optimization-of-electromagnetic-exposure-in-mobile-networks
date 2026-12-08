@@ -1,0 +1,34 @@
+==============================================================================
+
+                  ------ MOMENTUM STATISTICS (MW mode) ------
+
+              Momentum MomEngine_64 12.60.405 (*) built: Oct  6 2017
+                           Sun Dec  6 03:38:16 2026
+
+==============================================================================
+
+
+------------------------------------------------------------------------------
+MESH
+------------------------------------------------------------------------------
+
+STATISTICS
+----------
+ Triangular cells                    :      7
+ Rectangular cells                   :    480
+ Non-rectangular quadrilateral cells :     14
+ Via cells                           :      0
+ Lumped/wire vias                    :      0
+ Bondwires                           :      0
+ Edge currents                       :    861
+
+RESOURCES
+---------
+ Physical memory :    36.77 MB
+ Virtual memory  :    18.02 MB
+ Page faults     :       10301
+ User Time       :    0h 0m 0s
+ Elapsed Time    :    0h 0m 1s
+
+==============================================================================
+

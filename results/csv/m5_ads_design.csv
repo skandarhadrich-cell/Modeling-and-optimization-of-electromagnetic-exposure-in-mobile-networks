@@ -1,0 +1,17 @@
+parameter,seed_value,final_ads_value,unit,note
+frequency_hz,3700000000,3700000000,Hz,
+er,3.66,3.66,-,
+tan_delta,0.0037,0.0037,-,
+substrate_height_m,0.000762,0.000635,m,ADS 2017 used 25 mil; seed 30 mil
+copper_thickness_m,3.5e-05,3.5e-05,m,
+patch_width_m,0.0265406174783,0.0265406174783,m,
+patch_length_m,0.021000670305,0.02116,m,final ADS tuned
+er_eff,3.47700848197,--,-,analytical seed only
+delta_l_m,0.000362823254269,--,m,analytical seed only
+feed_width_m,0.0016812192008,0.0016812192008,m,
+feed_z0_ohm,50,50,ohm,
+inset_depth_m,0.00740098025579,0.0074,m,not tuned
+notch_width_m,0.0022812192008,0.0022812192008,m,
+gap_m,0.0003,0.0003,m,
+feed_length_m,0.0319006451033,0.03182,m,derived from final L
+ground_size_m,0.07,0.07,m,

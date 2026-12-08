@@ -1,0 +1,36 @@
+category,item,value,unit,target,status,note
+criterion,C1,8.5024,dBi,9.471 +/- 1.0,pass,Sortie ADS proj.ant; marge inferieure a l'incertitude de maillage (~0.5 dB) et de masse infinie (~1 dB)
+criterion,C1,8.32852,dBi,9.471 +/- 1.0,fail,G_acc + 10log10(1-|Sact|^2) a excitation egale
+criterion,C2,8.5024,dBi,9.771 +/- 1.5,pass,Marge faible
+criterion,C2,8.32852,dBi,9.771 +/- 1.5,pass,Marge faible
+criterion,C3,-5.52995,dB,<= -10,fail,"Pire valeur a 3.670 GHz sur le port P1; echec domine par la bande etroite de l'element, pas par le couplage (analyse post-hoc)"
+criterion,C4,-18.907,dB,<= -15,pass,"Indicatif; passif, sans ponderation de ports"
+criterion,C5,32.2353,deg,34 +/- 6,pass,Indicatif; coupe proj.fff
+criterion,C6,10.056,dBi,11.461 +/- 1.0,fail,Indicatif; ideal G_el + 10log10(3) non atteint
+derived,gain_accepted_dbi,8.5024,dBi,,,
+derived,gain_incident_dbi,8.32852,dBi,,,
+derived,mismatch_efficiency,96.0753,%,,,
+derived,g_element_effective_dbi,3.55731,dBi,,,
+derived,efficiency,69.9252,%,,,
+derived,passive_s11_band_mhz,33.656,MHz,,,
+derived,s21_3p70_db,-18.9151,dB,,,
+derived,s31_3p70_db,-28.5136,dB,,,
+derived,s32_3p70_db,-18.907,dB,,,
+derived,sact1_3p70_db,-16.9569,dB,,,
+derived,sact1_3p67_db,-5.52995,dB,,,
+derived,sact1_3p73_db,-6.48771,dB,,,
+derived,sact1_band_mhz,34.1888,MHz,,,
+derived,sact1_band_low_ghz,3.68499,GHz,,,
+derived,sact1_band_high_ghz,3.71918,GHz,,,
+derived,sact2_3p70_db,-11.1822,dB,,,
+derived,sact2_3p67_db,-6.36454,dB,,,
+derived,sact2_3p73_db,-6.69854,dB,,,
+derived,sact2_band_mhz,28.0717,MHz,,,
+derived,sact2_band_low_ghz,3.68597,GHz,,,
+derived,sact2_band_high_ghz,3.71404,GHz,,,
+derived,sact3_3p70_db,-16.6919,dB,,,
+derived,sact3_3p67_db,-5.5791,dB,,,
+derived,sact3_3p73_db,-6.32293,dB,,,
+derived,sact3_band_mhz,33.6823,MHz,,,
+derived,sact3_band_low_ghz,3.68473,GHz,,,
+derived,sact3_band_high_ghz,3.71842,GHz,,,

@@ -1,0 +1,10 @@
+quantity,value,unit
+noise_power_w,4.01338918694e-13,W
+noise_power_dbm,-93.9648872376,dBm
+required_eirp_w,19.6068696535,W
+delta_t_a_increment_k,3.28548502395e-05,K
+delta_t_b_increment_k,0.0649350993019,K
+delta_t_a_1h_k,3.2882695848e-05,K
+delta_t_b_1h_k,0.0649351214242,K
+delta_vm_a_v,1.15489669204e-09,V
+delta_vm_b_v,5.13432252044e-08,V

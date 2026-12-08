@@ -1,0 +1,46 @@
+Using the minimal snap distance of 0.0004 mm
+(4 layout resolution points) for layout healing.
+Layout simplification started
+.........|.........|.........|.........| 
+Layout simplification finished
+
+--- WARNING -------------------------------------------------------------------
+
+One or more pins are not fully connected to a
+conductive piece of mask layout.
+Only FEM simulations are able to process such
+pins.
+Further details have been written to the layout
+processing report.
+
+-------------------------------------------------------------------------------
+
+--- WARNING -------------------------------------------------------------------
+
+The port setup needed to be corrected:
+Calibration will not be used for port "P2" (pin
+"P2" is not on the edge between a conductive and
+a nonconductive region).
+
+-------------------------------------------------------------------------------
+
+--- WARNING -------------------------------------------------------------------
+
+The port setup needed to be corrected:
+Calibration will not be used for port "P3" (pin
+"P3" is not on the edge between a conductive and
+a nonconductive region).
+
+-------------------------------------------------------------------------------
+Generating mesh at 4.4 GHz...
+
+--- ERROR ---------------------------------------------------------------------
+
+At least one port pin or bondwire end is not
+fully connected to a conductive part of the
+design (see the layout processing report for
+details).
+This setup is invalid for a Momentum simulation.
+
+-------------------------------------------------------------------------------
+ÿÿ

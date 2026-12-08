@@ -1,0 +1,18 @@
+# Transcribed by hand from the Keysight ADS 2017 GUI; values not exported.
+item,value,unit,note
+substrate_height,0.635,mm,ADS 2017 used 25 mil; analytical seed 0.762 mm
+initial_resonance,3.728,GHz,initial run L=21.00 mm
+initial_s11,-20.197,dB,initial run L=21.00 mm
+final_resonance,3.702,GHz,final run L=21.16 mm
+final_s11,-22.373,dB,marker m1 on AFS curve
+vswr2_bandwidth,33,MHz,approx.; manual markers at 3.685 and 3.720 GHz
+vswr2_bandwidth_percent,0.9,%,approx.
+vswr2_marker_low_freq,3.685,GHz,about -9.3 to -9.4 dB
+vswr2_marker_high_freq,3.720,GHz,about -9.3 to -9.4 dB
+directivity,6.69,dBi,at 3.70 GHz
+gain,4.70,dBi,at 3.70 GHz
+radiation_efficiency,63.3,%,at 3.70 GHz
+peak_theta,8,deg,angle of U max
+peak_phi,270,deg,angle of U max
+input_power,2.48e-3,W,at 3.70 GHz
+radiated_power,1.57e-3,W,at 3.70 GHz
